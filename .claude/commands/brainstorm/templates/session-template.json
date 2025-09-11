@@ -1,0 +1,331 @@
+{
+  "sessionTemplate": {
+    "version": "1.0.0",
+    "templateType": "bmad-brainstorming-session",
+    "
+    "sessionMetadata": {
+      "sessionId": "{auto-generated-uuid}",
+      "projectId": "{parent-project-id}",
+      "sessionType": "{brainstorm|analysis|implementation|review}",
+      "bmadPhase": "{breakthrough|method|agile|development}",
+      "createdAt": "{iso-timestamp}",
+      "lastModified": "{iso-timestamp}",
+      "status": "{active|paused|completed|archived}",
+      "priority": "{low|medium|high|critical}"
+    },
+
+    "sessionContext": {
+      "objectives": [
+        "{primary objective}",
+        "{secondary objectives}"
+      ],
+      "scope": "{session scope and boundaries}",
+      "constraints": [
+        "{time constraints}",
+        "{resource constraints}",
+        "{technical constraints}"
+      ],
+      "successCriteria": [
+        "{measurable success indicators}",
+        "{deliverable requirements}",
+        "{quality standards}"
+      ]
+    },
+
+    "participantConfiguration": {
+      "user": {
+        "role": "Primary Participant",
+        "responsibilities": [
+          "Provide domain expertise and context",
+          "Make key decisions and provide direction",
+          "Validate insights and recommendations"
+        ],
+        "preferences": {
+          "communicationStyle": "{detailed|concise|interactive}",
+          "feedbackFrequency": "{high|medium|low}",
+          "decisionMakingStyle": "{collaborative|directive|consultative}"
+        }
+      },
+      "agents": [
+        {
+          "agentId": "research-agent",
+          "role": "Primary Research Agent",
+          "status": "active",
+          "memoryContext": [],
+          "currentInstructions": "{specific instructions for this session}",
+          "collaborationRules": [
+            "Provide factual foundation for discussions",
+            "Validate assumptions with evidence",
+            "Support creative agents with data"
+          ]
+        },
+        {
+          "agentId": "creative-agent", 
+          "role": "Creative Ideation Agent",
+          "status": "active",
+          "memoryContext": [],
+          "currentInstructions": "{specific instructions for this session}",
+          "collaborationRules": [
+            "Generate diverse solution options",
+            "Challenge conventional thinking",
+            "Build on research foundations"
+          ]
+        },
+        {
+          "agentId": "strategic-agent",
+          "role": "Strategic Analysis Agent", 
+          "status": "active",
+          "memoryContext": [],
+          "currentInstructions": "{specific instructions for this session}",
+          "collaborationRules": [
+            "Evaluate feasibility and impact",
+            "Provide strategic context",
+            "Balance innovation with practicality"
+          ]
+        },
+        {
+          "agentId": "implementation-agent",
+          "role": "Implementation Agent",
+          "status": "active", 
+          "memoryContext": [],
+          "currentInstructions": "{specific instructions for this session}",
+          "collaborationRules": [
+            "Transform strategies into actionable plans",
+            "Coordinate execution planning",
+            "Ensure practical implementation focus"
+          ]
+        }
+      ]
+    },
+
+    "bmadPhaseConfiguration": {
+      "currentPhase": "{breakthrough|method|agile|development}",
+      "phaseObjectives": [
+        "{phase-specific objectives based on current phase}"
+      ],
+      "phaseDeliverables": [
+        "{expected outputs for current phase}"
+      ],
+      "nextPhaseTransition": {
+        "triggers": [
+          "{conditions that trigger phase transition}"
+        ],
+        "requirements": [
+          "{deliverables needed before transition}"
+        ]
+      }
+    },
+
+    "conversationManagement": {
+      "threadTracking": {
+        "activeThreads": [],
+        "completedThreads": [],
+        "pausedThreads": []
+      },
+      "contextPreservation": {
+        "historyDepth": "full",
+        "compressionStrategy": "semantic",
+        "memoryOptimization": "enabled"
+      },
+      "flowManagement": {
+        "transitionTriggers": [
+          "phase completion",
+          "decision points",
+          "insight breakthroughs",
+          "time milestones"
+        ]
+      }
+    },
+
+    "checkpointSystem": {
+      "autoCheckpoints": {
+        "enabled": true,
+        "triggers": [
+          {
+            "type": "time-interval",
+            "value": "15 minutes"
+          },
+          {
+            "type": "interaction-count",
+            "value": 10
+          },
+          {
+            "type": "phase-transition",
+            "value": "any bmad phase change"
+          },
+          {
+            "type": "decision-point",
+            "value": "major decision or insight"
+          }
+        ]
+      },
+      "manualCheckpoints": {
+        "enabled": true,
+        "userCommands": [
+          "checkpoint now",
+          "save progress", 
+          "create milestone"
+        ]
+      },
+      "checkpointContent": {
+        "sessionState": "full context snapshot",
+        "agentStates": "all agent memories and configurations",
+        "conversationHistory": "semantic summary with key details",
+        "decisionPoints": "chronological decision tracking",
+        "insightCapture": "breakthrough moments and discoveries"
+      }
+    },
+
+    "memoryIntegration": {
+      "piecesMcp": {
+        "enabled": true,
+        "memoryCategories": [
+          "session-insights",
+          "decision-rationales", 
+          "framework-development",
+          "pattern-recognition",
+          "strategic-recommendations"
+        ],
+        "searchOptimization": true,
+        "relationshipMapping": true
+      },
+      "crossSessionReferences": {
+        "enabled": true,
+        "linkingStrategy": "semantic similarity",
+        "threshold": 0.7
+      },
+      "knowledgeGraph": {
+        "conceptTracking": true,
+        "relationshipMapping": true,
+        "evolutionTracking": true
+      }
+    },
+
+    "progressTracking": {
+      "milestones": [
+        {
+          "id": "session-start",
+          "description": "Session initialization and context setup",
+          "status": "pending",
+          "timestamp": null
+        },
+        {
+          "id": "objectives-defined",
+          "description": "Clear objectives and success criteria established",
+          "status": "pending", 
+          "timestamp": null
+        },
+        {
+          "id": "first-insights",
+          "description": "Initial breakthrough insights generated",
+          "status": "pending",
+          "timestamp": null
+        },
+        {
+          "id": "phase-progression",
+          "description": "BMAD phase advancement achieved",
+          "status": "pending",
+          "timestamp": null
+        },
+        {
+          "id": "actionable-outputs",
+          "description": "Concrete deliverables and next steps defined",
+          "status": "pending",
+          "timestamp": null
+        },
+        {
+          "id": "session-completion",
+          "description": "Session objectives met and properly concluded",
+          "status": "pending",
+          "timestamp": null
+        }
+      ],
+      "metrics": {
+        "interactionCount": 0,
+        "insightCount": 0,
+        "decisionCount": 0,
+        "checkpointCount": 0,
+        "phaseTransitions": 0
+      }
+    },
+
+    "outputConfiguration": {
+      "deliverableTypes": [
+        {
+          "type": "insight-summary",
+          "format": "structured markdown",
+          "frequency": "session-end"
+        },
+        {
+          "type": "decision-log", 
+          "format": "chronological list",
+          "frequency": "continuous"
+        },
+        {
+          "type": "framework-documentation",
+          "format": "detailed guide",
+          "frequency": "when-developed"
+        },
+        {
+          "type": "action-plan",
+          "format": "structured roadmap", 
+          "frequency": "implementation-ready"
+        }
+      ],
+      "qualityStandards": {
+        "clarity": "high",
+        "actionability": "required",
+        "completeness": "comprehensive",
+        "organization": "logical-flow"
+      }
+    },
+
+    "continuationSetup": {
+      "nextSessionPrepration": {
+        "contextHandoff": "automated",
+        "agentConfiguration": "preserved",
+        "priorityQueue": "updated",
+        "memoryPreload": "optimized"
+      },
+      "crossChatCapability": {
+        "contextRestoration": "full",
+        "agentReactivation": "seamless", 
+        "memoryReconnection": "automatic",
+        "progressContinuation": "uninterrupted"
+      }
+    },
+
+    "errorHandling": {
+      "contextLoss": {
+        "prevention": "multiple checkpoint layers",
+        "recovery": "automatic rollback to last stable state"
+      },
+      "agentFailure": {
+        "detection": "health monitoring",
+        "recovery": "graceful degradation and restart"
+      },
+      "memoryCorruption": {
+        "validation": "integrity checks",
+        "backup": "redundant storage systems"
+      }
+    },
+
+    "performanceOptimization": {
+      "responseTime": {
+        "target": "<3 seconds",
+        "monitoring": "enabled",
+        "optimization": "caching and preloading"
+      },
+      "memoryUsage": {
+        "target": "efficient",
+        "compression": "semantic",
+        "cleanup": "automated"
+      },
+      "contextSize": {
+        "management": "dynamic",
+        "compression": "intelligent",
+        "archival": "automated"
+      }
+    }
+  }
+}

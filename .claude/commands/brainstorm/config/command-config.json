@@ -1,0 +1,291 @@
+{
+  "bmadBrainstormConfig": {
+    "version": "1.0.0",
+    "lastUpdated": "2025-09-06",
+    "configType": "claude-code-slash-commands",
+
+    "commandSettings": {
+      "mainCommand": "/brainstorm",
+      "aliases": [
+        "/bmad",
+        "/brainstorm-session", 
+        "/bs"
+      ],
+      "defaultMode": "interactive-menu",
+      "responseTimeout": 30000,
+      "maxRetries": 3
+    },
+
+    "workflowConfiguration": {
+      "newProject": {
+        "command": "new-project",
+        "enabled": true,
+        "defaultPhase": "breakthrough",
+        "autoAgentSetup": true,
+        "templateApplication": "automatic",
+        "folderCreation": "immediate",
+        "checkpointFrequency": "15-minute-intervals"
+      },
+      "resumeProject": {
+        "command": "resume-project",
+        "enabled": true,
+        "contextLoadingStrategy": "progressive",
+        "agentReactivation": "automatic",
+        "memoryReconnection": "full",
+        "validationRequired": false
+      },
+      "saveCurrent": {
+        "command": "save-current",
+        "enabled": true,
+        "analysisDepth": "comprehensive",
+        "contentExtraction": "semantic",
+        "organizationStrategy": "bmad-aligned",
+        "backupOriginal": true
+      },
+      "loadHere": {
+        "command": "load-here",
+        "enabled": true,
+        "integrationMode": "reference",
+        "contextBlending": "intelligent",
+        "priorityManagement": "current-chat-first",
+        "memoryLayering": true
+      }
+    },
+
+    "performanceSettings": {
+      "responseTargets": {
+        "menuDisplay": "500ms",
+        "workflowInitiation": "3s",
+        "contextLoading": "5s", 
+        "checkpointCreation": "2s",
+        "agentHandoff": "1s"
+      },
+      "resourceLimits": {
+        "maxConcurrentSessions": 5,
+        "maxContextSize": "50MB",
+        "maxCheckpointHistory": 100,
+        "maxMemoryEntries": 1000
+      },
+      "optimizations": {
+        "caching": {
+          "enabled": true,
+          "ttl": "1h",
+          "maxSize": "100MB"
+        },
+        "compression": {
+          "enabled": true,
+          "algorithm": "gzip",
+          "level": 6
+        },
+        "preloading": {
+          "enabled": true,
+          "strategy": "predictive",
+          "depth": 2
+        }
+      }
+    },
+
+    "userExperienceSettings": {
+      "interactionStyle": {
+        "verbosity": "balanced",
+        "confirmations": "major-actions-only",
+        "progressIndicators": "enabled",
+        "errorReporting": "detailed-helpful"
+      },
+      "navigationFlow": {
+        "backNavigation": "enabled",
+        "shortcutKeys": "enabled", 
+        "contextualHelp": "enabled",
+        "breadcrumbs": "enabled"
+      },
+      "customization": {
+        "themeable": true,
+        "personalizedRecommendations": true,
+        "workflowAdaptation": true,
+        "preferenceMemory": true
+      }
+    },
+
+    "integrationSettings": {
+      "claudeCodeTools": {
+        "read": {
+          "enabled": true,
+          "permissions": "full",
+          "caching": true
+        },
+        "write": {
+          "enabled": true,
+          "permissions": "project-folders-only",
+          "backupBeforeWrite": true
+        },
+        "edit": {
+          "enabled": true, 
+          "permissions": "session-files-only",
+          "versionTracking": true
+        },
+        "multiEdit": {
+          "enabled": true,
+          "maxOperations": 10,
+          "transactionSupport": true
+        },
+        "bash": {
+          "enabled": true,
+          "permissions": "file-operations-only",
+          "commandWhitelist": [
+            "mkdir",
+            "ls", 
+            "find",
+            "grep",
+            "cp",
+            "mv"
+          ]
+        },
+        "todoWrite": {
+          "enabled": true,
+          "integration": "seamless",
+          "autoTracking": true
+        }
+      },
+      "mcpServers": {
+        "pieces": {
+          "enabled": true,
+          "memorySync": "bidirectional",
+          "searchIntegration": true,
+          "relationshipMapping": true
+        },
+        "notion": {
+          "enabled": true,
+          "pageSync": "selective",
+          "templateIntegration": true,
+          "bidirectionalUpdates": false
+        },
+        "airtable": {
+          "enabled": true,
+          "dataSync": "metrics-only",
+          "automations": true,
+          "reporting": true
+        },
+        "serena": {
+          "enabled": true,
+          "projectManagement": true,
+          "memoryIntegration": true,
+          "taskTracking": true
+        }
+      }
+    },
+
+    "securitySettings": {
+      "dataProtection": {
+        "encryptionAtRest": "enabled",
+        "encryptionInTransit": "enabled", 
+        "accessControl": "user-only",
+        "auditLogging": "enabled"
+      },
+      "privacySettings": {
+        "dataSharing": "none",
+        "telemetryCollection": "anonymous-performance-only",
+        "externalIntegrations": "explicit-consent-required"
+      }
+    },
+
+    "folderManagement": {
+      "basePath": "brainstorm-sessions",
+      "namingConvention": "YYYY-MM-DD-{project-name-slug}",
+      "permissions": "user-read-write",
+      "cleanupPolicy": {
+        "enabled": true,
+        "archiveAfter": "90 days inactive",
+        "deleteAfter": "1 year archived"
+      },
+      "backupStrategy": {
+        "enabled": true,
+        "frequency": "daily",
+        "retention": "30 days",
+        "location": "local-only"
+      }
+    },
+
+    "errorHandling": {
+      "gracefulDegradation": {
+        "enabled": true,
+        "fallbackModes": [
+          "basic-workflow-without-agents",
+          "manual-mode-with-templates",
+          "simple-folder-creation"
+        ]
+      },
+      "recovery": {
+        "autoRecovery": "enabled",
+        "rollbackSupport": "enabled",
+        "stateValidation": "enabled"
+      },
+      "userFeedback": {
+        "errorMessages": "helpful-actionable",
+        "recoveryGuidance": "step-by-step",
+        "supportContact": "documentation-links"
+      }
+    },
+
+    "analytics": {
+      "usageMetrics": {
+        "enabled": true,
+        "dataCollection": "local-only",
+        "retention": "30 days",
+        "anonymization": "required"
+      },
+      "performanceMonitoring": {
+        "enabled": true,
+        "responseTime": true,
+        "errorRate": true,
+        "resourceUsage": true
+      },
+      "userInsights": {
+        "workflowPatterns": "tracked",
+        "preferenceAdaptation": "enabled",
+        "recommendationEngine": "local-ml"
+      }
+    },
+
+    "maintenanceSettings": {
+      "autoUpdates": {
+        "enabled": false,
+        "userConfirmation": "required",
+        "backupBeforeUpdate": true
+      },
+      "healthChecks": {
+        "enabled": true,
+        "frequency": "startup-and-hourly",
+        "autoRepair": "safe-operations-only"
+      },
+      "cleanup": {
+        "temporaryFiles": "daily",
+        "logFiles": "weekly", 
+        "cacheFiles": "weekly",
+        "checksumValidation": "weekly"
+      }
+    },
+
+    "debugSettings": {
+      "loggingLevel": "info",
+      "debugMode": false,
+      "verboseOutput": false,
+      "performanceLogging": true,
+      "errorStackTraces": true
+    },
+
+    "featureFlags": {
+      "experimentalFeatures": {
+        "enabled": false,
+        "aiAgentEvolution": false,
+        "crossProjectInsights": false,
+        "predictiveWorkflow": false
+      },
+      "betaFeatures": {
+        "enabled": true,
+        "enhancedMemoryIntegration": true,
+        "advancedContextBlending": true,
+        "smartAgentHandoff": true
+      }
+    }
+  }
+}

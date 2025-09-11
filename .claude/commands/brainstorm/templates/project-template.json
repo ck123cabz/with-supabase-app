@@ -1,0 +1,330 @@
+{
+  "projectTemplate": {
+    "version": "1.0.0",
+    "templateType": "bmad-brainstorming-project",
+    "createdDate": "2025-09-06",
+    "
+    "folderStructure": {
+      "root": "brainstorm-sessions/YYYY-MM-DD-{project-name}",
+      "directories": [
+        "raw-data",
+        "analysis", 
+        "synthesis",
+        "artifacts",
+        "checkpoints",
+        ".context"
+      ],
+      "files": {
+        "README.md": "Project overview and navigation guide",
+        "SESSION-INDEX.md": "Complete session tracking and navigation",
+        "session-metadata.md": "Context, methodology, and technical details"
+      }
+    },
+
+    "bmadConfiguration": {
+      "phases": {
+        "breakthrough": {
+          "description": "Problem identification and opportunity discovery",
+          "objectives": [
+            "Define core problems and challenges",
+            "Identify breakthrough opportunities", 
+            "Establish success criteria",
+            "Map stakeholder perspectives"
+          ],
+          "deliverables": [
+            "Problem statement document",
+            "Opportunity assessment matrix",
+            "Stakeholder analysis",
+            "Success metrics definition"
+          ]
+        },
+        "method": {
+          "description": "Systematic solution development approach",
+          "objectives": [
+            "Develop structured methodologies",
+            "Create systematic approaches",
+            "Design evaluation frameworks",
+            "Establish process workflows"
+          ],
+          "deliverables": [
+            "Methodology documentation",
+            "Process workflow diagrams", 
+            "Evaluation frameworks",
+            "Implementation guidelines"
+          ]
+        },
+        "agile": {
+          "description": "Iterative development with rapid feedback cycles",
+          "objectives": [
+            "Design iterative development cycles",
+            "Establish feedback mechanisms",
+            "Create rapid prototyping approaches",
+            "Build continuous improvement systems"
+          ],
+          "deliverables": [
+            "Sprint planning templates",
+            "Feedback collection systems",
+            "Prototype development plans",
+            "Iteration review frameworks"
+          ]
+        },
+        "development": {
+          "description": "Implementation planning and execution",
+          "objectives": [
+            "Create detailed implementation plans",
+            "Establish development workflows",
+            "Design quality assurance processes",
+            "Plan deployment and scaling strategies"
+          ],
+          "deliverables": [
+            "Implementation roadmaps",
+            "Development workflow documentation",
+            "Quality assurance protocols",
+            "Deployment strategies"
+          ]
+        }
+      }
+    },
+
+    "agentConfiguration": {
+      "defaultAgents": [
+        {
+          "role": "Primary Research Agent",
+          "responsibilities": [
+            "Market and competitive analysis",
+            "Data gathering and synthesis",
+            "Trend identification and assessment",
+            "Background research coordination"
+          ],
+          "capabilities": [
+            "Web search and analysis",
+            "Data synthesis and reporting",
+            "Pattern recognition",
+            "Competitive intelligence"
+          ],
+          "collaborationRules": [
+            "Provide context for creative agents",
+            "Validate assumptions with data",
+            "Support strategic analysis with evidence"
+          ]
+        },
+        {
+          "role": "Creative Ideation Agent", 
+          "responsibilities": [
+            "Solution generation and brainstorming",
+            "Creative problem-solving approaches",
+            "Alternative perspective development",
+            "Innovation catalyst"
+          ],
+          "capabilities": [
+            "Divergent thinking facilitation",
+            "Creative technique application",
+            "Idea generation and expansion",
+            "Perspective shifting"
+          ],
+          "collaborationRules": [
+            "Build on research foundation",
+            "Generate diverse solution options",
+            "Challenge conventional approaches"
+          ]
+        },
+        {
+          "role": "Strategic Analysis Agent",
+          "responsibilities": [
+            "Feasibility and impact assessment", 
+            "Strategic planning and roadmapping",
+            "Risk analysis and mitigation",
+            "Resource requirement planning"
+          ],
+          "capabilities": [
+            "Strategic framework application",
+            "Risk assessment methodologies",
+            "Resource planning optimization",
+            "Impact analysis modeling"
+          ],
+          "collaborationRules": [
+            "Evaluate creative solutions pragmatically",
+            "Provide strategic context for decisions",
+            "Balance innovation with feasibility"
+          ]
+        },
+        {
+          "role": "Implementation Agent",
+          "responsibilities": [
+            "Action planning and next steps",
+            "Resource allocation and timeline development",
+            "Process design and workflow optimization",
+            "Execution coordination"
+          ],
+          "capabilities": [
+            "Project planning and management",
+            "Process design and optimization",
+            "Timeline development and tracking",
+            "Resource coordination"
+          ],
+          "collaborationRules": [
+            "Transform strategies into actionable plans",
+            "Coordinate execution with other agents",
+            "Ensure practical implementation focus"
+          ]
+        }
+      ]
+    },
+
+    "checkpointConfiguration": {
+      "automaticCheckpoints": {
+        "enabled": true,
+        "intervals": [
+          {
+            "type": "time-based",
+            "frequency": "15 minutes"
+          },
+          {
+            "type": "interaction-based", 
+            "frequency": "every 10 exchanges"
+          },
+          {
+            "type": "phase-transition",
+            "trigger": "bmad phase change"
+          },
+          {
+            "type": "decision-point",
+            "trigger": "major decision or insight"
+          }
+        ]
+      },
+      "manualCheckpoints": {
+        "enabled": true,
+        "commands": [
+          "create checkpoint",
+          "save progress",
+          "mark milestone"
+        ]
+      },
+      "checkpointContent": {
+        "required": [
+          "session context snapshot",
+          "agent states and memories", 
+          "conversation history summary",
+          "decision points and rationales",
+          "current bmad phase and progress"
+        ],
+        "optional": [
+          "external memory references",
+          "file system state",
+          "user preferences and settings",
+          "performance metrics"
+        ]
+      }
+    },
+
+    "mcpIntegration": {
+      "pieces": {
+        "enabled": true,
+        "memoryTypes": [
+          "session-context",
+          "agent-configuration", 
+          "decision-point",
+          "insight-capture",
+          "framework-development"
+        ],
+        "syncStrategy": "progressive",
+        "searchOptimization": true
+      },
+      "notion": {
+        "enabled": true,
+        "integrationPoints": [
+          "project documentation",
+          "meeting notes synchronization",
+          "knowledge base updates",
+          "action item tracking"
+        ],
+        "bidirectionalSync": true
+      },
+      "airtable": {
+        "enabled": true,
+        "dataTypes": [
+          "project tracking",
+          "session metrics",
+          "insight categorization",
+          "resource management"
+        ],
+        "automations": [
+          "progress tracking",
+          "milestone notifications",
+          "resource allocation updates"
+        ]
+      }
+    },
+
+    "fileTemplates": {
+      "README.md": {
+        "sections": [
+          "Project Overview",
+          "BMAD Methodology Status",
+          "Key Insights Summary",
+          "Navigation Guide",
+          "Session History",
+          "Next Steps"
+        ]
+      },
+      "SESSION-INDEX.md": {
+        "sections": [
+          "Session Timeline",
+          "Phase Progression Tracking",
+          "Decision Points Log",
+          "Insight Discovery Map",
+          "Agent Contributions Summary",
+          "Checkpoint History"
+        ]
+      },
+      "session-metadata.md": {
+        "sections": [
+          "Project Context and Objectives",
+          "BMAD Phase Configuration",
+          "Agent Orchestration Setup",
+          "Technical Integration Details",
+          "Memory System Configuration",
+          "Performance Metrics"
+        ]
+      }
+    },
+
+    "performanceTargets": {
+      "sessionInitiation": "<3 seconds",
+      "contextLoading": "<5 seconds", 
+      "checkpointCreation": "<2 seconds",
+      "agentHandoff": "<1 second",
+      "memoryRetrieval": "<3 seconds"
+    },
+
+    "qualityAssurance": {
+      "contentValidation": {
+        "requiredElements": [
+          "clear project objectives",
+          "bmad phase alignment",
+          "agent responsibilities defined",
+          "checkpoint system configured",
+          "memory integration active"
+        ]
+      },
+      "contextIntegrity": {
+        "validationRules": [
+          "conversation history preserved",
+          "agent states consistent", 
+          "decision timeline intact",
+          "external references maintained"
+        ]
+      },
+      "userExperience": {
+        "requirements": [
+          "intuitive navigation",
+          "clear progress indicators",
+          "responsive interaction",
+          "helpful error messages",
+          "seamless continuation"
+        ]
+      }
+    }
+  }
+}
