@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(md-tree explode:*)",
+      "Bash(mkdir:*)",
+      "Bash(pnpm create:*)",
+      "Bash(pnpm test:*)",
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(npm install:*)",
+      "Bash(pnpm add:*)",
+      "Bash(npx jest:*)",
+      "mcp__context7__resolve-library-id",
+      "mcp__playwright__browser_navigate",
+      "mcp__context7__get-library-docs",
+      "mcp__playwright__browser_install",
+      "Bash(npx playwright install:*)",
+      "mcp__playwright__browser_click",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_type",
+      "Bash(timeout 30 npx playwright install chromium --with-deps)",
+      "mcp__playwright__browser_console_messages",
+      "mcp__playwright__browser_wait_for",
+      "Bash(SUPABASE_SERVICE_ROLE_KEY=\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqendmeWVkampzb3NyaHF3ZmhmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1NTYyNzI0NiwiZXhwIjoyMDcxMjAzMjQ2fQ.x1ocSE28O7L_aXpD30RJWMb1yEaRtORVrWbZKrCV_Qc\" NEXT_PUBLIC_SUPABASE_URL=\"https://ajzwfyedjjsosrhqwfhf.supabase.co\" node test-client-creation.js)",
+      "Bash(supabase status:*)",
+      "Bash(supabase link:*)",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_handle_dialog",
+      "mcp__ide__getDiagnostics",
+      "mcp__playwright__browser_fill_form",
+      "Bash(git init:*)",
+      "Bash(git remote add:*)",
+      "mcp__serena__list_dir",
+      "mcp__serena__list_memories",
+      "mcp__serena__read_memory",
+      "mcp__serena__find_file",
+      "mcp__Pieces__ask_pieces_ltm",
+      "mcp__shadcn__search_items_in_registries",
+      "mcp__shadcn__list_items_in_registries"
+    ],
+    "deny": [],
+    "ask": []
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "shadcn"
+  ],
+  "statusLine": {
+    "type": "command",
+    "command": "/Users/s0mebody/.claude/statusline/statusline.sh",
+    "padding": 0
+  },
+  "outputStyle": "default"
+}

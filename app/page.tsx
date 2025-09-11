@@ -6,28 +6,21 @@ import {
   Search, 
   Plus,
   Filter,
-  MoreHorizontal,
   Target,
   Users,
   TrendingUp,
   Brain,
   Clock,
-  AlertTriangle,
-  CheckCircle,
   Calendar,
   MessageSquare,
-  User,
   Settings,
   BarChart3,
   FileText,
   Zap,
   Home,
   FolderOpen,
-  Command as CommandIcon,
   Building,
   MapPin,
-  Phone,
-  Mail,
   ChevronRight,
   Activity,
   Briefcase,
@@ -67,12 +60,6 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
   CommandDialog,
   CommandInput,
   CommandList,
@@ -80,7 +67,11 @@ import {
   CommandGroup,
   CommandItem,
 } from "@/components/ui/command"
-import { Separator } from "@/components/ui/separator"
+import { CampaignActions } from "@/components/operator/campaign-actions"
+import { CampaignDetail } from "@/components/operator/campaign-detail"
+import { InterviewCoordinator } from "@/components/operator/interview-coordinator"
+import { PhaseUnlockModal } from "@/components/operator/phase-unlock-modal"
+import { NewCampaignModal } from "@/components/operator/new-campaign-modal"
 
 // Mock data for campaigns
 const campaigns = [
@@ -139,7 +130,21 @@ const campaigns = [
 ]
 
 // Sidebar navigation items
-const sidebarNavigation = [
+interface NavigationItem {
+  title: string
+  url: string
+  icon: React.ComponentType<{ className?: string }>
+  isActive?: boolean
+  badge?: string
+  onClick?: () => void
+}
+
+interface NavigationGroup {
+  title: string
+  items: NavigationItem[]
+}
+
+const sidebarNavigation: NavigationGroup[] = [
   {
     title: "Platform",
     items: [
@@ -160,6 +165,13 @@ const sidebarNavigation = [
         url: "/candidates",
         icon: Users,
         badge: "47",
+      },
+      {
+        title: "Interviews",
+        url: "#",
+        icon: Calendar,
+        badge: "8",
+        onClick: () => setCurrentView('interview-coordinator'),
       },
     ],
   },
@@ -253,6 +265,10 @@ function getHealthBadge(health: string) {
 
 export default function OperatorDashboard() {
   const [open, setOpen] = React.useState(false)
+  const [currentView, setCurrentView] = React.useState<'dashboard' | 'campaign-detail' | 'interview-coordinator'>('dashboard')
+  const [selectedCampaign, setSelectedCampaign] = React.useState<typeof campaigns[0] | null>(null)
+  const [showPhaseUnlockModal, setShowPhaseUnlockModal] = React.useState(false)
+  const [showNewCampaignModal, setShowNewCampaignModal] = React.useState(false)
   
   // Command palette keyboard shortcut
   React.useEffect(() => {
@@ -266,11 +282,54 @@ export default function OperatorDashboard() {
     return () => document.removeEventListener("keydown", down)
   }, [])
 
+  // Navigation handlers
+  const handleViewCampaignDetail = (campaignId: number) => {
+    const campaign = campaigns.find(c => c.id === campaignId)
+    if (campaign) {
+      setSelectedCampaign(campaign)
+      setCurrentView('campaign-detail')
+    }
+  }
+
+  const handleViewClientJourney = (campaignId: number) => {
+    // Open client journey in new tab
+    window.open(`/client/${campaignId}`, '_blank')
+  }
+
+  const handleEditClientJourney = (campaignId: number) => {
+    // Navigate to edit mode for client journey
+    window.location.href = `/client/${campaignId}?edit=true`
+  }
+
+  const handleCopyClientLink = (campaignId: number) => {
+    // Copy client link to clipboard
+    const clientUrl = `${window.location.origin}/client/${campaignId}`
+    navigator.clipboard.writeText(clientUrl)
+    alert(`Client link copied to clipboard: ${clientUrl}`)
+  }
+
+  const handleBackToDashboard = () => {
+    setCurrentView('dashboard')
+    setSelectedCampaign(null)
+  }
+
+  const handleViewInterviewCoordinator = () => {
+    setCurrentView('interview-coordinator')
+  }
+
+  const handleUnlockPhase = (campaignId: number) => {
+    const campaign = campaigns.find(c => c.id === campaignId)
+    if (campaign) {
+      setSelectedCampaign(campaign)
+      setShowPhaseUnlockModal(true)
+    }
+  }
+
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-gray-50">
+      <div className="flex min-h-screen w-full">
         {/* Sidebar */}
-        <Sidebar collapsible="icon" className="border-r">
+        <Sidebar collapsible="icon" className="bg-white dark:bg-gray-900 border-r">
           <SidebarHeader className="border-b p-4">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -292,17 +351,28 @@ export default function OperatorDashboard() {
                     {group.items.map((item) => (
                       <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
-                          asChild
+                          asChild={!item.onClick}
                           isActive={item.isActive}
                           tooltip={item.title}
+                          onClick={item.onClick}
                         >
-                          <a href={item.url}>
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                            {item.badge && (
-                              <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                            )}
-                          </a>
+                          {item.onClick ? (
+                            <div className="flex items-center w-full cursor-pointer">
+                              <item.icon className="h-4 w-4" />
+                              <span>{item.title}</span>
+                              {item.badge && (
+                                <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+                              )}
+                            </div>
+                          ) : (
+                            <a href={item.url}>
+                              <item.icon className="h-4 w-4" />
+                              <span>{item.title}</span>
+                              {item.badge && (
+                                <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+                              )}
+                            </a>
+                          )}
                         </SidebarMenuButton>
                       </SidebarMenuItem>
                     ))}
@@ -329,9 +399,9 @@ export default function OperatorDashboard() {
         </Sidebar>
 
         {/* Main Content */}
-        <SidebarInset className="flex-1">
+        <SidebarInset className="flex-1 bg-gray-50 dark:bg-gray-950">
           {/* Header */}
-          <header className="bg-white border-b px-6 py-4">
+          <header className="bg-white dark:bg-gray-900 border-b px-6 py-4 sticky top-0 z-10">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <SidebarTrigger />
@@ -370,6 +440,8 @@ export default function OperatorDashboard() {
 
           {/* Main Content Area */}
           <main className="flex-1 p-6 space-y-6">
+            {currentView === 'dashboard' && (
+              <>
             {/* AI Insights Alert */}
             <Alert className="border-blue-200 bg-blue-50">
               <Brain className="h-4 w-4 text-blue-600" />
@@ -441,7 +513,7 @@ export default function OperatorDashboard() {
                       <Filter className="h-4 w-4 mr-2" />
                       Filter
                     </Button>
-                    <Button size="sm">
+                    <Button size="sm" onClick={() => setShowNewCampaignModal(true)}>
                       <Plus className="h-4 w-4 mr-2" />
                       New Campaign
                     </Button>
@@ -524,31 +596,19 @@ export default function OperatorDashboard() {
                           <div className="font-medium text-green-600">{campaign.value}</div>
                         </TableCell>
                         <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem>
-                                <User className="h-4 w-4 mr-2" />
-                                View Details
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <MessageSquare className="h-4 w-4 mr-2" />
-                                Send Message
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Calendar className="h-4 w-4 mr-2" />
-                                Schedule Call
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Brain className="h-4 w-4 mr-2" />
-                                AI Analysis
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <CampaignActions
+                            campaign={campaign}
+                            onViewDetail={handleViewCampaignDetail}
+                            onViewClientJourney={handleViewClientJourney}
+                            onEditClientJourney={handleEditClientJourney}
+                            onCopyClientLink={handleCopyClientLink}
+                            onUnlockPhase={handleUnlockPhase}
+                            onSendMessage={(id) => console.log('Send message to campaign:', id)}
+                            onScheduleCall={(id) => console.log('Schedule call for campaign:', id)}
+                            onGenerateReport={(id) => console.log('Generate report for campaign:', id)}
+                            onArchive={(id) => console.log('Archive campaign:', id)}
+                            onPause={(id) => console.log('Pause campaign:', id)}
+                          />
                         </TableCell>
                       </TableRow>
                     ))}
@@ -670,53 +730,119 @@ export default function OperatorDashboard() {
                 </CardContent>
               </Card>
             </div>
+              </>
+            )}
+
+            {currentView === 'campaign-detail' && selectedCampaign && (
+              <CampaignDetail
+                campaign={selectedCampaign}
+                onBack={handleBackToDashboard}
+                onPhaseUnlock={handleUnlockPhase}
+              />
+            )}
+
+            {currentView === 'interview-coordinator' && (
+              <InterviewCoordinator
+                onBack={handleBackToDashboard}
+              />
+            )}
           </main>
         </SidebarInset>
       </div>
 
+      {/* Phase Unlock Modal */}
+      <PhaseUnlockModal
+        open={showPhaseUnlockModal}
+        onOpenChange={setShowPhaseUnlockModal}
+        campaign={selectedCampaign}
+        onUnlock={(campaignId, message, scheduleAuto) => {
+          console.log('Phase unlocked for campaign:', campaignId, message, scheduleAuto)
+          // Here you would typically update the campaign phase in your state/database
+        }}
+      />
+
+      {/* New Campaign Modal */}
+      <NewCampaignModal
+        open={showNewCampaignModal}
+        onOpenChange={setShowNewCampaignModal}
+        onCreateCampaign={(campaign) => {
+          console.log('New campaign created:', campaign)
+          // Here you would typically add the campaign to your state/database
+          // For now, just log it
+          alert(`Campaign created for ${campaign.clientName} at ${campaign.companyName}`)
+        }}
+      />
+
       {/* Command Palette */}
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Search campaigns, clients, or actions..." />
+        <CommandInput placeholder="Type a command or search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Quick Actions">
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              setShowNewCampaignModal(true)
+            }}>
               <Plus className="mr-2 h-4 w-4" />
-              Create New Campaign
+              <span>Create New Campaign</span>
             </CommandItem>
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              console.log('Send client update')
+            }}>
               <MessageSquare className="mr-2 h-4 w-4" />
-              Send Client Update
+              <span>Send Client Update</span>
             </CommandItem>
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              handleViewInterviewCoordinator()
+            }}>
               <Calendar className="mr-2 h-4 w-4" />
-              Schedule Interview
+              <span>Interview Coordinator</span>
             </CommandItem>
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              console.log('Run AI analysis')
+            }}>
               <Brain className="mr-2 h-4 w-4" />
-              Run AI Analysis
+              <span>Run AI Analysis</span>
             </CommandItem>
           </CommandGroup>
           <CommandGroup heading="Recent Campaigns">
             {campaigns.map((campaign) => (
-              <CommandItem key={campaign.id}>
+              <CommandItem 
+                key={campaign.id}
+                onSelect={() => {
+                  setOpen(false)
+                  handleViewCampaignDetail(campaign.id)
+                }}
+              >
                 <Briefcase className="mr-2 h-4 w-4" />
-                {campaign.client} - {campaign.position}
+                <span>{campaign.client} - {campaign.position}</span>
               </CommandItem>
             ))}
           </CommandGroup>
           <CommandGroup heading="Navigation">
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              window.location.href = '/analytics'
+            }}>
               <BarChart3 className="mr-2 h-4 w-4" />
-              Analytics Dashboard
+              <span>Analytics Dashboard</span>
             </CommandItem>
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              window.location.href = '/reports'
+            }}>
               <FileText className="mr-2 h-4 w-4" />
-              Reports
+              <span>Reports</span>
             </CommandItem>
-            <CommandItem>
+            <CommandItem onSelect={() => {
+              setOpen(false)
+              window.location.href = '/settings'
+            }}>
               <Settings className="mr-2 h-4 w-4" />
-              Settings
+              <span>Settings</span>
             </CommandItem>
           </CommandGroup>
         </CommandList>
