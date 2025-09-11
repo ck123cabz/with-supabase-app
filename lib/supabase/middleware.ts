@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
+import { isValidClientId } from "../mockData";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -38,6 +39,22 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
+  // Handle client portal routing validation
+  const clientMatch = request.nextUrl.pathname.match(/^\/client\/([^/]+)/);
+  if (clientMatch) {
+    const clientId = clientMatch[1];
+    
+    // Skip validation for fallback page
+    if (clientId !== "fallback" && !isValidClientId(clientId)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/client/fallback";
+      return NextResponse.redirect(url);
+    }
+    
+    // Client portal routes don't require authentication
+    return supabaseResponse;
+  }
+
   // Do not run code between createServerClient and
   // supabase.auth.getClaims(). A simple mistake could make it very hard to debug
   // issues with users being randomly logged out.
@@ -47,11 +64,13 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
+  // Auth protection for operator dashboard and other protected routes
   if (
     request.nextUrl.pathname !== "/" &&
     !user &&
     !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
+    !request.nextUrl.pathname.startsWith("/auth") &&
+    !request.nextUrl.pathname.startsWith("/client")
   ) {
     // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();

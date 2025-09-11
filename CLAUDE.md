@@ -166,5 +166,5 @@ Comprehensive component research and implementation examples are available in:
 
 No test framework is currently configured. When implementing tests:
 1. Check for testing setup first
-2. Suggest appropriate testing framework if needed (Jest, Vitest, or Playwright)
+2. Suggest appropriate testing framework if needed (Jest, Vitest, or Playwright; Use Playwright MCP always if available)
 3. Follow existing patterns if tests exist
