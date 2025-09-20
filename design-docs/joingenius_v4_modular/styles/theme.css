@@ -1,0 +1,93 @@
+/* JoinGenius Platform - Theme Variables */
+:root {
+    /* Base Colors */
+    --background: #FCFCFC;
+    --foreground: #1A1A1A;
+    --card: #FFFFFF;
+    --border: #E8E8E8;
+    --primary: #2D2D2D;
+    --primary-foreground: white;
+    --muted: #F9F9F9;
+    --muted-foreground: #8A8A8A;
+    
+    /* Campaign Status Colors - Clean and Consistent */
+    --status-active: oklch(0.6500 0.1500 142);
+    --status-active-bg: oklch(0.9800 0.0300 142);
+    --status-warning: oklch(0.6800 0.1800 85);
+    --status-warning-bg: oklch(0.9800 0.0400 85);
+    --status-critical: oklch(0.6200 0.1600 25);
+    --status-critical-bg: oklch(0.9800 0.0350 25);
+    --status-completed: oklch(0.5800 0.0800 260);
+    --status-completed-bg: oklch(0.9800 0.0200 260);
+    --status-paused: oklch(0.6000 0.0500 0);
+    --status-paused-bg: oklch(0.9600 0.0100 0);
+    
+    /* Progress Colors */
+    --progress-bg: oklch(0.9400 0 0);
+    --progress-fill: oklch(0.3500 0 0);
+    --progress-success: var(--status-active);
+    --progress-warning: var(--status-warning);
+    --progress-critical: var(--status-critical);
+    
+    /* Typography */
+    --font-family: 'Inter', sans-serif;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+    --spacing-2xl: 24px;
+    --spacing-3xl: 32px;
+    
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+    
+    /* Transitions */
+    --transition-fast: 150ms ease-out;
+    --transition-normal: 200ms ease-out;
+    --transition-slow: 300ms ease-out;
+}
+
+/* Base Styles */
+body {
+    font-family: var(--font-family) !important;
+    background: var(--background) !important;
+    color: var(--foreground) !important;
+    font-weight: var(--font-weight-normal);
+    letter-spacing: -0.01em;
+    margin: 0;
+    padding: 0;
+}
+
+/* Utility Classes */
+.font-medium { font-weight: var(--font-weight-medium); }
+.font-semibold { font-weight: var(--font-weight-semibold); }
+.font-bold { font-weight: var(--font-weight-bold); }
+
+.text-muted { color: var(--muted-foreground); }
+.text-primary { color: var(--foreground); }
+
+.bg-card { background: var(--card); }
+.bg-muted { background: var(--muted); }
+
+.border { border: 1px solid var(--border); }
+.border-radius { border-radius: var(--radius-md); }
+
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+.transition { transition: all var(--transition-normal); }

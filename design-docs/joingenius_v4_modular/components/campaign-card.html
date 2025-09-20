@@ -1,0 +1,76 @@
+<!-- JoinGenius Platform - Campaign Card Component Template -->
+<div class="campaign-card {status-class} slide-up" style="animation-delay: {delay}ms">
+    <div class="campaign-header">
+        <div>
+            <div class="campaign-title">{campaign-title}</div>
+            <div class="campaign-subtitle">{campaign-subtitle}</div>
+        </div>
+        <div class="status-badge {status-type}">
+            <div class="w-2 h-2 bg-current rounded-full"></div>
+            {status-text}
+        </div>
+    </div>
+    
+    <div class="campaign-phase">{phase-text}</div>
+    
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill {progress-type}" style="width: {progress-percentage}%"></div>
+        </div>
+    </div>
+    
+    <div class="campaign-metrics">
+        <div class="metric-item">
+            <i data-lucide="{metric1-icon}" class="metric-icon"></i>
+            <span class="metric-value">{metric1-value}</span> {metric1-label}
+        </div>
+        <div class="metric-item">
+            <i data-lucide="{metric2-icon}" class="metric-icon"></i>
+            <span class="metric-value">{metric2-value}</span> {metric2-label}
+        </div>
+        <div class="metric-item">
+            <i data-lucide="{metric3-icon}" class="metric-icon"></i>
+            <span class="metric-value">{metric3-value}</span> {metric3-label}
+        </div>
+        <div class="metric-item">
+            <i data-lucide="{metric4-icon}" class="metric-icon"></i>
+            <span class="metric-value">{metric4-value}</span> {metric4-label}
+        </div>
+    </div>
+    
+    <div class="campaign-actions">
+        <button class="btn-campaign">
+            <i data-lucide="{action1-icon}" class="w-4 h-4"></i>
+            {action1-text}
+        </button>
+        <button class="btn-campaign {action2-class}">
+            <i data-lucide="{action2-icon}" class="w-4 h-4"></i>
+            {action2-text}
+        </button>
+    </div>
+</div>
+
+<!-- Usage Examples:
+
+Active Campaign:
+{status-class} = "status-active"
+{status-type} = "active"
+{status-text} = "Active"
+{progress-type} = "success"
+{action2-class} = "primary"
+
+Warning Campaign:
+{status-class} = "status-warning"
+{status-type} = "warning"
+{status-text} = "Attention"
+{progress-type} = "warning"
+{action2-class} = ""
+
+Critical Campaign:
+{status-class} = "status-critical"
+{status-type} = "critical"
+{status-text} = "Critical"
+{progress-type} = "critical"
+{action2-class} = "primary"
+
+-->

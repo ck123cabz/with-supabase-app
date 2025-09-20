@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Revenue Intelligence - AI Insights Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: oklch(0.0900 0 0);
+            --foreground: oklch(0.9800 0 0);
+            --card: oklch(0.1200 0 0);
+            --card-foreground: oklch(0.9800 0 0);
+            --popover: oklch(0.1200 0 0);
+            --popover-foreground: oklch(0.9800 0 0);
+            --primary: oklch(0.65 0.25 280);
+            --primary-foreground: oklch(1.0000 0 0);
+            --secondary: oklch(0.2000 0 0);
+            --secondary-foreground: oklch(0.9800 0 0);
+            --muted: oklch(0.1800 0 0);
+            --muted-foreground: oklch(0.6500 0 0);
+            --accent: oklch(0.2200 0 0);
+            --accent-foreground: oklch(0.9800 0 0);
+            --destructive: oklch(0.60 0.25 15);
+            --destructive-foreground: oklch(1.0000 0 0);
+            --border: oklch(0.2500 0 0);
+            --input: oklch(0.2500 0 0);
+            --ring: oklch(0.65 0.25 280);
+            --success: oklch(0.70 0.20 160);
+            --warning: oklch(0.60 0.25 45);
+            --info: oklch(0.65 0.25 200);
+            --sidebar: oklch(0.1000 0 0);
+            --sidebar-foreground: oklch(0.9800 0 0);
+            --sidebar-border: oklch(0.2200 0 0);
+            --sidebar-accent: oklch(0.2200 0 0);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: oklch(var(--background)) !important;
+            color: oklch(var(--foreground)) !important;
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-collapsed {
+            width: 64px;
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+        }
+
+        .ai-insight-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-insight-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .ai-insight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, oklch(var(--primary)), oklch(var(--info)));
+        }
+
+        .ai-confidence-high {
+            background: linear-gradient(90deg, oklch(0.70 0.20 160), oklch(0.65 0.25 280));
+        }
+
+        .ai-confidence-medium {
+            background: linear-gradient(90deg, oklch(0.60 0.25 15), oklch(0.55 0.20 45));
+        }
+
+        .ai-confidence-low {
+            background: linear-gradient(90deg, oklch(0.50 0.15 200), oklch(0.45 0.10 180));
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-gradient-primary {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+        }
+
+        .pattern-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .pattern-strong {
+            background: oklch(var(--success));
+            box-shadow: 0 0 0 2px oklch(var(--success) / 0.3);
+        }
+
+        .pattern-emerging {
+            background: oklch(var(--warning));
+            animation: pulse 2s infinite;
+        }
+
+        .pattern-weak {
+            background: oklch(var(--muted));
+            border: 1px solid oklch(var(--border));
+        }
+
+        .neural-network {
+            position: relative;
+            height: 200px;
+            background: radial-gradient(circle at 30% 70%, oklch(var(--primary) / 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, oklch(var(--info) / 0.1) 0%, transparent 50%);
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: oklch(var(--primary));
+            box-shadow: 0 0 10px oklch(var(--primary) / 0.5);
+            animation: neuralPulse 3s infinite;
+        }
+
+        .neural-connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, oklch(var(--primary) / 0.3), oklch(var(--info) / 0.3));
+            animation: dataFlow 4s infinite;
+        }
+
+        @keyframes neuralPulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        @keyframes dataFlow {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+
+        .ai-action-queue {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            position: relative;
+        }
+
+        .action-item {
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .action-item:hover {
+            background: oklch(var(--accent));
+        }
+
+        .action-priority-high {
+            border-left: 3px solid oklch(var(--destructive));
+        }
+
+        .action-priority-medium {
+            border-left: 3px solid oklch(var(--warning));
+        }
+
+        .action-priority-low {
+            border-left: 3px solid oklch(var(--success));
+        }
+
+        .prediction-meter {
+            position: relative;
+            height: 6px;
+            background: oklch(var(--muted));
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .prediction-fill {
+            height: 100%;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prediction-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-expanded {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 50;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Main Container -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar-transition sidebar-expanded flex flex-col" style="background: oklch(var(--sidebar)); border-right: 1px solid oklch(var(--sidebar-border));">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b" style="border-color: oklch(var(--sidebar-border));">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 ai-gradient-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="brain" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="sidebar-text">
+                        <h1 class="text-lg font-bold" style="color: oklch(var(--sidebar-foreground));">GENIUS</h1>
+                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">AI Intelligence</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- AI Core -->
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">AI Core</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors sidebar-text" style="background: oklch(var(--sidebar-accent)); color: oklch(var(--primary));">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span>Neural Engine</span>
+                        <div class="ml-auto w-2 h-2 rounded-full pulse-animation" style="background: oklch(var(--success));"></div>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>Prediction Engine</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Pattern Recognition</span>
+                    </a>
+                </div>
+                
+                <!-- Learning Systems -->
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Learning Systems</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <span class="pattern-indicator pattern-strong"></span>
+                        <span>Strong Patterns</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">47</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <span class="pattern-indicator pattern-emerging"></span>
+                        <span>Emerging Patterns</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">12</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <span class="pattern-indicator pattern-weak"></span>
+                        <span>Hypothesis Testing</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--info)); color: oklch(var(--info-foreground));">8</span>
+                    </a>
+                </div>
+                
+                <!-- Automation -->
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Automation</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>Auto Actions</span>
+                        <span class="ml-auto text-xs text-success">ON</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span>Smart Alerts</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">3</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Model Training</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="p-6" style="background: oklch(var(--card)); border-bottom: 1px solid oklch(var(--border));">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">AI Intelligence Center</h1>
+                        <p class="mt-1" style="color: oklch(var(--muted-foreground));">Advanced pattern recognition and predictive analytics</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 px-3 py-1 rounded-full" style="background: oklch(var(--success) / 0.1); color: oklch(var(--success));">
+                            <div class="w-2 h-2 rounded-full pulse-animation" style="background: oklch(var(--success));"></div>
+                            <span class="text-sm font-medium">Neural Active</span>
+                        </div>
+                        <div class="flex items-center space-x-2 px-3 py-1 rounded-full" style="background: oklch(var(--info) / 0.1); color: oklch(var(--info));">
+                            <span class="text-sm font-medium">97.3% Accuracy</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- AI Recommendation Engine -->
+                <div class="ai-insight-card p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="brain" class="w-6 h-6" style="color: oklch(var(--primary));"></i>
+                            <h2 class="text-xl font-semibold">AI Recommendation Engine</h2>
+                        </div>
+                        <span class="text-sm px-3 py-1 rounded-full" style="background: oklch(var(--success) / 0.1); color: oklch(var(--success));">Real-time Analysis</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- High Confidence -->
+                        <div class="p-4 rounded-lg border" style="border-color: oklch(var(--border)); background: oklch(var(--success) / 0.05);">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">High Confidence</h3>
+                                <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white">94%</span>
+                            </div>
+                            <p class="text-sm mb-3" style="color: oklch(var(--muted-foreground));">TechStartup ready for Phase 4 progression with 3 strong candidates identified.</p>
+                            <button class="w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">
+                                Execute Recommendation
+                            </button>
+                        </div>
+                        
+                        <!-- Medium Confidence -->
+                        <div class="p-4 rounded-lg border" style="border-color: oklch(var(--border)); background: oklch(var(--warning) / 0.05);">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">Medium Confidence</h3>
+                                <span class="ai-confidence-medium text-xs px-2 py-1 rounded-full text-white">67%</span>
+                            </div>
+                            <p class="text-sm mb-3" style="color: oklch(var(--muted-foreground));">FinanceCorp shows mixed signals. Smart intervention may improve success rate.</p>
+                            <button class="w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">
+                                Review & Decide
+                            </button>
+                        </div>
+                        
+                        <!-- Learning Opportunity -->
+                        <div class="p-4 rounded-lg border" style="border-color: oklch(var(--border)); background: oklch(var(--info) / 0.05);">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">Learning Pattern</h3>
+                                <span class="ai-confidence-low text-xs px-2 py-1 rounded-full text-white">23%</span>
+                            </div>
+                            <p class="text-sm mb-3" style="color: oklch(var(--muted-foreground));">New pattern detected in StartupXYZ data. Collecting more information.</p>
+                            <button class="w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors" style="background: oklch(var(--info)); color: oklch(var(--info-foreground));">
+                                Monitor Pattern
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pattern Detection & Neural Network -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Pattern Detection -->
+                    <div class="ai-insight-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">Pattern Detection Matrix</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 rounded-lg" style="background: oklch(var(--success) / 0.1);">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 rounded-full" style="background: oklch(var(--success));"></div>
+                                    <span class="text-sm font-medium">High Response Rate Pattern</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">Strong</span>
+                                    <span class="text-sm">89%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 rounded-lg" style="background: oklch(var(--warning) / 0.1);">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 rounded-full pulse-animation" style="background: oklch(var(--warning));"></div>
+                                    <span class="text-sm font-medium">Weekend Conversion Drop</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">Emerging</span>
+                                    <span class="text-sm">34%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 rounded-lg" style="background: oklch(var(--info) / 0.1);">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 rounded-full" style="background: oklch(var(--info));"></div>
+                                    <span class="text-sm font-medium">Tech Stack Correlation</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--info)); color: oklch(var(--info-foreground));">Confirmed</span>
+                                    <span class="text-sm">76%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 rounded-lg" style="background: oklch(var(--muted) / 0.3);">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 rounded-full" style="background: oklch(var(--muted));"></div>
+                                    <span class="text-sm font-medium">Geographic Preference</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--muted)); color: oklch(var(--foreground));">Testing</span>
+                                    <span class="text-sm">12%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Neural Network Visualization -->
+                    <div class="ai-insight-card p-6">
+                        <h3 class="text-lg font-semibold mb-4">Neural Network Activity</h3>
+                        <div class="neural-network">
+                            <!-- Neural Nodes -->
+                            <div class="neural-node" style="top: 20%; left: 15%;"></div>
+                            <div class="neural-node" style="top: 60%; left: 10%;"></div>
+                            <div class="neural-node" style="top: 40%; left: 35%;"></div>
+                            <div class="neural-node" style="top: 70%; left: 45%;"></div>
+                            <div class="neural-node" style="top: 25%; left: 65%;"></div>
+                            <div class="neural-node" style="top: 55%; left: 75%;"></div>
+                            <div class="neural-node" style="top: 35%; left: 90%;"></div>
+                            
+                            <!-- Neural Connections -->
+                            <div class="neural-connection" style="top: 25%; left: 20%; width: 15%; transform: rotate(10deg);"></div>
+                            <div class="neural-connection" style="top: 45%; left: 40%; width: 20%; transform: rotate(-15deg);"></div>
+                            <div class="neural-connection" style="top: 65%; left: 50%; width: 25%; transform: rotate(20deg);"></div>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between text-sm">
+                            <span style="color: oklch(var(--muted-foreground));">Processing Speed</span>
+                            <span class="font-medium">2.3ms avg</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span style="color: oklch(var(--muted-foreground));">Active Connections</span>
+                            <span class="font-medium">1,247 nodes</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Success Predictions -->
+                <div class="ai-insight-card p-6">
+                    <h3 class="text-lg font-semibold mb-4">Success Probability Predictions</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">TechStartup Inc</span>
+                                <span class="text-sm" style="color: oklch(var(--success));">94%</span>
+                            </div>
+                            <div class="prediction-meter">
+                                <div class="prediction-fill" style="width: 94%; background: oklch(var(--success));"></div>
+                            </div>
+                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">High engagement signals detected</p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">MedTech Solutions</span>
+                                <span class="text-sm" style="color: oklch(var(--success));">89%</span>
+                            </div>
+                            <div class="prediction-meter">
+                                <div class="prediction-fill" style="width: 89%; background: oklch(var(--success));"></div>
+                            </div>
+                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">Consistent positive trajectory</p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">FinanceCorp</span>
+                                <span class="text-sm" style="color: oklch(var(--warning));">67%</span>
+                            </div>
+                            <div class="prediction-meter">
+                                <div class="prediction-fill" style="width: 67%; background: oklch(var(--warning));"></div>
+                            </div>
+                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">Mixed signals, needs attention</p>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">StartupXYZ</span>
+                                <span class="text-sm" style="color: oklch(var(--destructive));">23%</span>
+                            </div>
+                            <div class="prediction-meter">
+                                <div class="prediction-fill" style="width: 23%; background: oklch(var(--destructive));"></div>
+                            </div>
+                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">Declining engagement pattern</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Action Queue -->
+                <div class="ai-action-queue p-6">
+                    <h3 class="text-lg font-semibold mb-4">AI Action Queue</h3>
+                    <div class="space-y-3">
+                        <div class="action-item action-priority-high p-4 rounded-lg border" style="border-color: oklch(var(--border));">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5" style="color: oklch(var(--destructive));"></i>
+                                    <div>
+                                        <h4 class="font-medium">Immediate Intervention Required</h4>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">StartupXYZ campaign shows critical decline patterns</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">HIGH</span>
+                                    <button class="px-3 py-1 text-xs rounded transition-colors" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">Execute</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-item action-priority-medium p-4 rounded-lg border" style="border-color: oklch(var(--border));">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <i data-lucide="zap" class="w-5 h-5" style="color: oklch(var(--warning));"></i>
+                                    <div>
+                                        <h4 class="font-medium">Optimize TechStartup Progression</h4>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">Ready for accelerated phase advancement</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">MED</span>
+                                    <button class="px-3 py-1 text-xs rounded transition-colors" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">Execute</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-item action-priority-low p-4 rounded-lg border" style="border-color: oklch(var(--border));">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <i data-lucide="brain" class="w-5 h-5" style="color: oklch(var(--success));"></i>
+                                    <div>
+                                        <h4 class="font-medium">Pattern Analysis Update</h4>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">Weekly pattern recognition model refinement</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">LOW</span>
+                                    <button class="px-3 py-1 text-xs rounded transition-colors" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">Schedule</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Add stagger animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.ai-insight-card, .ai-action-queue');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+        
+        // Simulate real-time data updates
+        setInterval(() => {
+            const predictions = document.querySelectorAll('.prediction-fill');
+            predictions.forEach(prediction => {
+                const currentWidth = parseInt(prediction.style.width);
+                const variation = Math.random() * 4 - 2; // ±2% variation
+                const newWidth = Math.max(0, Math.min(100, currentWidth + variation));
+                prediction.style.width = newWidth + '%';
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

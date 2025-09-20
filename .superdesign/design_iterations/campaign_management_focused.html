@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Management - JoinGenius Intelligence Platform</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Campaign Management Theme - Building on Minimal Monochrome */
+        :root {
+            /* Base Colors from existing theme */
+            --background: oklch(1.0000 0 0);
+            --foreground: oklch(0.1448 0 0);
+            --card: oklch(1.0000 0 0);
+            --card-foreground: oklch(0.1448 0 0);
+            --popover: oklch(1.0000 0 0);
+            --popover-foreground: oklch(0.1448 0 0);
+            --primary: oklch(0.2046 0 0);
+            --primary-foreground: oklch(0.9851 0 0);
+            --secondary: oklch(0.9702 0 0);
+            --secondary-foreground: oklch(0.2046 0 0);
+            --muted: oklch(0.9702 0 0);
+            --muted-foreground: oklch(0.5486 0 0);
+            --accent: oklch(0.9702 0 0);
+            --accent-foreground: oklch(0.2046 0 0);
+            --destructive: oklch(0.5830 0.2387 28.4765);
+            --destructive-foreground: oklch(0.9702 0 0);
+            --border: oklch(0.9219 0 0);
+            --input: oklch(0.9219 0 0);
+            --ring: oklch(0.7090 0 0);
+
+            /* Campaign Status Colors - Subtle but distinct */
+            --status-active: oklch(0.6500 0.1500 142);
+            --status-active-bg: oklch(0.9800 0.0300 142);
+            --status-warning: oklch(0.6800 0.1800 85);
+            --status-warning-bg: oklch(0.9800 0.0400 85);
+            --status-critical: oklch(0.6200 0.1600 25);
+            --status-critical-bg: oklch(0.9800 0.0350 25);
+            --status-completed: oklch(0.5800 0.0800 260);
+            --status-completed-bg: oklch(0.9800 0.0200 260);
+            --status-paused: oklch(0.6000 0.0500 0);
+            --status-paused-bg: oklch(0.9600 0.0100 0);
+
+            /* Campaign Progress Colors */
+            --progress-bg: oklch(0.9400 0 0);
+            --progress-fill: oklch(0.3500 0 0);
+            --progress-critical: var(--status-critical);
+            --progress-warning: var(--status-warning);
+            --progress-success: var(--status-active);
+
+            /* Typography */
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            
+            /* Spacing & Layout */
+            --radius: 12px;
+            --spacing: 0.25rem;
+            --card-padding: 20px;
+            --grid-gap: 16px;
+
+            /* Shadows - Minimal but effective */
+            --shadow-card: 0 1px 3px 0 oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08);
+            --shadow-card-hover: 0 4px 12px 0 oklch(0 0 0 / 0.12), 0 2px 4px -1px oklch(0 0 0 / 0.08);
+            --shadow-elevated: 0 8px 25px 0 oklch(0 0 0 / 0.15), 0 4px 6px -1px oklch(0 0 0 / 0.10);
+
+            /* Interactive States */
+            --hover-bg: oklch(0.9850 0 0);
+            --active-bg: oklch(0.9700 0 0);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans) !important;
+            background: var(--background) !important;
+            color: var(--foreground) !important;
+            line-height: 1.5 !important;
+            -webkit-font-smoothing: antialiased !important;
+            -moz-osx-font-smoothing: grayscale !important;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 2px 8px;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+        }
+
+        .nav-item:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--background);
+        }
+
+        .page-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--foreground);
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            background: var(--muted);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-toggle-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            background: transparent;
+            color: var(--muted-foreground);
+            border: none;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+        }
+
+        .view-toggle-btn.active,
+        .view-toggle-btn:hover {
+            background: var(--card);
+            color: var(--foreground);
+            box-shadow: 0 1px 2px oklch(0 0 0 / 0.1);
+        }
+
+        /* Search Input */
+        .search-input {
+            padding: 10px 12px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 14px;
+            width: 250px;
+            position: relative;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-foreground);
+            pointer-events: none;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            padding: 10px 16px;
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background: oklch(0.1500 0 0);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        /* Filter Controls */
+        .filter-controls {
+            padding: 20px 32px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+            flex-wrap: wrap;
+        }
+
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 13px;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .filter-dropdown:hover {
+            border-color: oklch(0.8500 0 0);
+        }
+
+        /* Campaign Cards */
+        .campaigns-container {
+            padding: 32px;
+        }
+
+        .campaigns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: var(--grid-gap);
+        }
+
+        .campaign-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--card-padding);
+            transition: all 200ms ease-out;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .campaign-card:hover {
+            box-shadow: var(--shadow-card-hover);
+            border-color: oklch(0.8500 0 0);
+            transform: translateY(-1px);
+        }
+
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        /* Status Indicators */
+        .campaign-card.status-active::before {
+            background: var(--status-active);
+        }
+        .campaign-card.status-active {
+            background: var(--status-active-bg);
+        }
+
+        .campaign-card.status-warning::before {
+            background: var(--status-warning);
+        }
+        .campaign-card.status-warning {
+            background: var(--status-warning-bg);
+        }
+
+        .campaign-card.status-critical::before {
+            background: var(--status-critical);
+        }
+        .campaign-card.status-critical {
+            background: var(--status-critical-bg);
+        }
+
+        .campaign-card.status-completed::before {
+            background: var(--status-completed);
+        }
+        .campaign-card.status-completed {
+            background: var(--status-completed-bg);
+        }
+
+        .campaign-card.status-paused::before {
+            background: var(--status-paused);
+        }
+        .campaign-card.status-paused {
+            background: var(--status-paused-bg);
+        }
+
+        /* Campaign Header */
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .campaign-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--foreground);
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+
+        .campaign-subtitle {
+            font-size: 13px;
+            color: var(--muted-foreground);
+            font-weight: 500;
+        }
+
+        .campaign-phase {
+            font-size: 12px;
+            color: var(--muted-foreground);
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.active {
+            background: var(--status-active-bg);
+            color: var(--status-active);
+        }
+
+        .status-badge.warning {
+            background: var(--status-warning-bg);
+            color: var(--status-warning);
+        }
+
+        .status-badge.critical {
+            background: var(--status-critical-bg);
+            color: var(--status-critical);
+        }
+
+        .status-badge.completed {
+            background: var(--status-completed-bg);
+            color: var(--status-completed);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 12px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 3px;
+            transition: width 800ms ease-out;
+        }
+
+        .progress-fill.critical {
+            background: var(--progress-critical);
+        }
+
+        .progress-fill.warning {
+            background: var(--progress-warning);
+        }
+
+        .progress-fill.success {
+            background: var(--progress-success);
+        }
+
+        /* Metrics */
+        .campaign-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .metric-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted-foreground);
+        }
+
+        .metric-icon {
+            width: 14px;
+            height: 14px;
+            opacity: 0.7;
+        }
+
+        .metric-value {
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        /* Action Buttons */
+        .campaign-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid oklch(0.9500 0 0);
+        }
+
+        .btn-campaign {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--foreground);
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-campaign:hover {
+            background: var(--hover-bg);
+            border-color: oklch(0.8500 0 0);
+            transform: translateY(-1px);
+        }
+
+        .btn-campaign.primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .btn-campaign.primary:hover {
+            background: oklch(0.1500 0 0);
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 300ms ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 400ms ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 200ms ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        @keyframes scaleIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+        }
+
+        /* Responsive Design */
+        @media (min-width: 1200px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 240px;
+            }
+            
+            .campaigns-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .campaign-card {
+                padding: 16px;
+            }
+            
+            .filter-controls {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .page-header {
+                padding: 16px 20px;
+            }
+
+            .campaigns-container {
+                padding: 20px;
+            }
+        }
+
+        /* Status Pulse Animation for Critical Items */
+        .status-critical .status-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--muted);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b" style="border-color: var(--border);">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-gray-900 to-gray-700 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">JG</span>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-sm" style="color: var(--foreground);">JoinGenius</div>
+                        <div class="text-xs" style="color: var(--muted-foreground);">Intelligence Platform</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex-1 py-6">
+                <div class="space-y-1">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Intelligence Views</h3>
+                    
+                    <div class="nav-item" onclick="switchView('ai-intelligence')">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span>AI Intelligence Center</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('performance')">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Performance Monitoring</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('pipeline')">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Candidate Pipeline</span>
+                    </div>
+                    
+                    <div class="nav-item active" onclick="switchView('campaigns')">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Campaign Management</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('analytics')">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Analytics Dashboard</span>
+                    </div>
+                </div>
+
+                <!-- Live Stats -->
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Live Stats</h3>
+                    <div class="px-4 py-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Active Campaigns</span>
+                            <span class="text-sm font-medium" style="color: var(--foreground);">12</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Candidates Sourced</span>
+                            <span class="text-sm font-medium" style="color: var(--foreground);">247</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Interviews Scheduled</span>
+                            <span class="text-sm font-medium" style="color: var(--foreground);">18</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Success Rate</span>
+                            <span class="text-sm font-medium" style="color: var(--status-active);">87%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Quick Actions</h3>
+                    <div class="nav-item" onclick="openNewCampaignModal()">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>New Campaign</span>
+                    </div>
+                    <div class="nav-item" onclick="exportReport()">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export Report</span>
+                    </div>
+                    <div class="nav-item" onclick="openSettings()">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Settings</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="flex items-center gap-4">
+                    <h1 class="page-title">Campaign Management</h1>
+                    <div class="view-toggle">
+                        <button class="view-toggle-btn active" onclick="setView('grid')">
+                            <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                        </button>
+                        <button class="view-toggle-btn" onclick="setView('list')">
+                            <i data-lucide="list" class="w-4 h-4"></i>
+                        </button>
+                        <button class="view-toggle-btn" onclick="setView('kanban')">
+                            <i data-lucide="columns" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-container">
+                        <i data-lucide="search" class="search-icon w-4 h-4"></i>
+                        <input type="text" class="search-input" placeholder="Search campaigns..." />
+                    </div>
+                    <button class="btn-primary" onclick="openNewCampaignModal()">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        New Campaign
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="filter-controls">
+                <select class="filter-dropdown" onchange="filterByStatus(this.value)">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="warning">Needs Attention</option>
+                    <option value="critical">Critical</option>
+                    <option value="completed">Completed</option>
+                    <option value="paused">Paused</option>
+                </select>
+                
+                <select class="filter-dropdown" onchange="filterByPhase(this.value)">
+                    <option value="">All Phases</option>
+                    <option value="1">Phase 1 - Planning</option>
+                    <option value="2">Phase 2 - Sourcing</option>
+                    <option value="3">Phase 3 - Screening</option>
+                    <option value="4">Phase 4 - Interviews</option>
+                    <option value="5">Phase 5 - Offers</option>
+                </select>
+                
+                <select class="filter-dropdown" onchange="filterByDate(this.value)">
+                    <option value="all">All Time</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="quarter">This Quarter</option>
+                </select>
+                
+                <select class="filter-dropdown" onchange="sortCampaigns(this.value)">
+                    <option value="recent">Sort: Most Recent</option>
+                    <option value="deadline">Sort: By Deadline</option>
+                    <option value="progress">Sort: By Progress</option>
+                    <option value="status">Sort: By Status</option>
+                </select>
+            </div>
+
+            <!-- Campaigns Grid -->
+            <div class="campaigns-container">
+                <div class="campaigns-grid fade-in">
+                    <!-- Active Campaign Card -->
+                    <div class="campaign-card status-active slide-up" style="animation-delay: 0ms">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">TechCorp Solutions</div>
+                                <div class="campaign-subtitle">Senior Software Developer</div>
+                            </div>
+                            <div class="status-badge active">
+                                <div class="w-2 h-2 bg-current rounded-full"></div>
+                                Active
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-phase">Phase 3 of 5 - Screening</div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill success" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-metrics">
+                            <div class="metric-item">
+                                <i data-lucide="users" class="metric-icon"></i>
+                                <span class="metric-value">12</span> candidates
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="calendar" class="metric-icon"></i>
+                                <span class="metric-value">3</span> interviews
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="clock" class="metric-icon"></i>
+                                <span class="metric-value">5</span> days left
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="trending-up" class="metric-icon"></i>
+                                <span class="metric-value">87%</span> match rate
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-actions">
+                            <button class="btn-campaign">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                            <button class="btn-campaign primary">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                Advance
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Warning Campaign Card -->
+                    <div class="campaign-card status-warning slide-up" style="animation-delay: 100ms">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">HealthCare Plus</div>
+                                <div class="campaign-subtitle">Registered Nurse - ICU</div>
+                            </div>
+                            <div class="status-badge warning">
+                                <div class="w-2 h-2 bg-current rounded-full"></div>
+                                Attention
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill warning" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-metrics">
+                            <div class="metric-item">
+                                <i data-lucide="users" class="metric-icon"></i>
+                                <span class="metric-value">8</span> candidates
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="calendar" class="metric-icon"></i>
+                                <span class="metric-value">2</span> interviews
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="clock" class="metric-icon"></i>
+                                <span class="metric-value">12</span> days left
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="trending-down" class="metric-icon"></i>
+                                <span class="metric-value">64%</span> match rate
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-actions">
+                            <button class="btn-campaign">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                            <button class="btn-campaign">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                                Follow-up
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Critical Campaign Card -->
+                    <div class="campaign-card status-critical slide-up" style="animation-delay: 200ms">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">StartupXYZ</div>
+                                <div class="campaign-subtitle">Chief Technology Officer</div>
+                            </div>
+                            <div class="status-badge critical">
+                                <div class="w-2 h-2 bg-current rounded-full"></div>
+                                Critical
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-phase">Phase 4 of 5 - Interviews</div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill critical" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-metrics">
+                            <div class="metric-item">
+                                <i data-lucide="users" class="metric-icon"></i>
+                                <span class="metric-value">15</span> candidates
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="calendar" class="metric-icon"></i>
+                                <span class="metric-value">5</span> interviews
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="alert-triangle" class="metric-icon"></i>
+                                <span class="metric-value">2</span> days left
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="trending-up" class="metric-icon"></i>
+                                <span class="metric-value">92%</span> match rate
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-actions">
+                            <button class="btn-campaign">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                            <button class="btn-campaign primary">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                                Urgent
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Completed Campaign Card -->
+                    <div class="campaign-card status-completed slide-up" style="animation-delay: 300ms">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">BigCorp Industries</div>
+                                <div class="campaign-subtitle">Product Manager</div>
+                            </div>
+                            <div class="status-badge completed">
+                                <div class="w-2 h-2 bg-current rounded-full"></div>
+                                Completed
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-phase">Phase 5 of 5 - Complete</div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill success" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-metrics">
+                            <div class="metric-item">
+                                <i data-lucide="users" class="metric-icon"></i>
+                                <span class="metric-value">22</span> candidates
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="check-circle" class="metric-icon"></i>
+                                <span class="metric-value">8</span> offers made
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="calendar-check" class="metric-icon"></i>
+                                <span class="metric-value">3</span> hires
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="star" class="metric-icon"></i>
+                                <span class="metric-value">95%</span> success rate
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-actions">
+                            <button class="btn-campaign">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                            <button class="btn-campaign">
+                                <i data-lucide="folder" class="w-4 h-4"></i>
+                                Archive
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Additional Active Campaigns -->
+                    <div class="campaign-card status-active slide-up" style="animation-delay: 400ms">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">FinTech Innovations</div>
+                                <div class="campaign-subtitle">Senior Data Analyst</div>
+                            </div>
+                            <div class="status-badge active">
+                                <div class="w-2 h-2 bg-current rounded-full"></div>
+                                Active
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill success" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-metrics">
+                            <div class="metric-item">
+                                <i data-lucide="users" class="metric-icon"></i>
+                                <span class="metric-value">6</span> candidates
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="calendar" class="metric-icon"></i>
+                                <span class="metric-value">1</span> interview
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="clock" class="metric-icon"></i>
+                                <span class="metric-value">18</span> days left
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="trending-up" class="metric-icon"></i>
+                                <span class="metric-value">78%</span> match rate
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-actions">
+                            <button class="btn-campaign">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                            <button class="btn-campaign primary">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                Advance
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="campaign-card status-paused slide-up" style="animation-delay: 500ms">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">RetailChain Corp</div>
+                                <div class="campaign-subtitle">Store Manager</div>
+                            </div>
+                            <div class="status-badge">
+                                <div class="w-2 h-2 bg-current rounded-full"></div>
+                                Paused
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-phase">Phase 1 of 5 - Planning</div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 20%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-metrics">
+                            <div class="metric-item">
+                                <i data-lucide="users" class="metric-icon"></i>
+                                <span class="metric-value">2</span> candidates
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="calendar" class="metric-icon"></i>
+                                <span class="metric-value">0</span> interviews
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="pause" class="metric-icon"></i>
+                                <span class="metric-value">On hold</span>
+                            </div>
+                            <div class="metric-item">
+                                <i data-lucide="clock" class="metric-icon"></i>
+                                <span class="metric-value">30</span> days left
+                            </div>
+                        </div>
+                        
+                        <div class="campaign-actions">
+                            <button class="btn-campaign">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </button>
+                            <button class="btn-campaign primary">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                Resume
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Add More Campaign Placeholder -->
+                    <div class="campaign-card slide-up" style="animation-delay: 600ms; border: 2px dashed var(--border); background: var(--muted); display: flex; align-items: center; justify-content: center; min-height: 200px; cursor: pointer;" onclick="openNewCampaignModal()">
+                        <div class="text-center">
+                            <i data-lucide="plus-circle" class="w-8 h-8 mx-auto mb-2" style="color: var(--muted-foreground);"></i>
+                            <div style="color: var(--muted-foreground); font-weight: 500;">Add New Campaign</div>
+                            <div style="color: var(--muted-foreground); font-size: 12px; margin-top: 4px;">Click to create a new recruitment campaign</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // View switching functionality
+        function setView(viewType) {
+            const buttons = document.querySelectorAll('.view-toggle-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Here you would implement the actual view switching logic
+            console.log('Switching to view:', viewType);
+        }
+
+        // Filter functions
+        function filterByStatus(status) {
+            const cards = document.querySelectorAll('.campaign-card');
+            cards.forEach(card => {
+                if (!status || card.classList.contains(`status-${status}`)) {
+                    card.style.display = 'block';
+                    card.classList.add('fade-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function filterByPhase(phase) {
+            // Implementation for phase filtering
+            console.log('Filtering by phase:', phase);
+        }
+
+        function filterByDate(dateRange) {
+            // Implementation for date filtering
+            console.log('Filtering by date:', dateRange);
+        }
+
+        function sortCampaigns(sortBy) {
+            // Implementation for sorting
+            console.log('Sorting by:', sortBy);
+        }
+
+        // Modal functions
+        function openNewCampaignModal() {
+            alert('New Campaign Modal would open here');
+        }
+
+        function switchView(view) {
+            console.log('Switching to view:', view);
+        }
+
+        function exportReport() {
+            alert('Export functionality would be implemented here');
+        }
+
+        function openSettings() {
+            alert('Settings modal would open here');
+        }
+
+        // Search functionality
+        document.querySelector('.search-input').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.campaign-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.campaign-title')?.textContent.toLowerCase() || '';
+                const subtitle = card.querySelector('.campaign-subtitle')?.textContent.toLowerCase() || '';
+                
+                if (title.includes(searchTerm) || subtitle.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else if (searchTerm && !card.onclick) { // Don't hide the "Add New" card
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Add some interactive animations
+        document.querySelectorAll('.campaign-card').forEach(card => {
+            if (!card.onclick) { // Don't add hover effects to "Add New" card
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(-1px)';
+                });
+            }
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const activeCount = document.querySelector('.sidebar .flex:nth-child(1) .font-medium');
+            if (activeCount) {
+                const current = parseInt(activeCount.textContent);
+                activeCount.textContent = current + Math.floor(Math.random() * 2 - 1); // Random +1 or -1
+            }
+        }, 30000); // Update every 30 seconds
+    </script>
+</body>
+</html>

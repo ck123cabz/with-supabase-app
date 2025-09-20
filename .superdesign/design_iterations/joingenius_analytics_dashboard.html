@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoinGenius - Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* JoinGenius Brand Colors */
+            --genius-red: #A92200;
+            --genius-red-light: #C53E1B;
+            --genius-red-dark: #8B1B00;
+            --genius-cream: #F9F5F3;
+            --genius-brown: #7D6665;
+            --genius-brown-light: #9C8482;
+            --genius-brown-dark: #5E4D4C;
+            --genius-black: #1C1819;
+            --genius-white: #FFFFFF;
+            --genius-gray-light: #F5F2F0;
+            --genius-gray: #E8E2DE;
+            --genius-gray-dark: #C7BAB5;
+            
+            /* Theme Variables */
+            --background: var(--genius-cream);
+            --foreground: var(--genius-black);
+            --card: var(--genius-white);
+            --card-foreground: var(--genius-black);
+            --primary: var(--genius-red);
+            --primary-foreground: var(--genius-white);
+            --secondary: var(--genius-brown);
+            --secondary-foreground: var(--genius-white);
+            --muted: var(--genius-gray-light);
+            --muted-foreground: var(--genius-brown);
+            --accent: var(--genius-gray);
+            --accent-foreground: var(--genius-black);
+            --border: var(--genius-gray-dark);
+            --success: #059669;
+            --success-foreground: var(--genius-white);
+            --warning: #D97706;
+            --warning-foreground: var(--genius-white);
+            --destructive: var(--genius-red-dark);
+            --destructive-foreground: var(--genius-white);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: var(--background) !important;
+            color: var(--foreground) !important;
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+        }
+
+        .analytics-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(169, 34, 0, 0.05);
+            transition: all 0.3s ease-out;
+        }
+
+        .analytics-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(169, 34, 0, 0.12);
+        }
+
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(169, 34, 0, 0.05);
+            transition: all 0.3s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(169, 34, 0, 0.15);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .metric-card.success::before {
+            background: var(--success);
+        }
+
+        .metric-card.warning::before {
+            background: var(--warning);
+        }
+
+        .metric-card.secondary::before {
+            background: var(--secondary);
+        }
+
+        .genius-logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: all 0.2s ease-out;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .chart-container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(169, 34, 0, 0.05);
+            transition: all 0.3s ease-out;
+            position: relative;
+        }
+
+        .chart-container:hover {
+            box-shadow: 0 12px 32px rgba(169, 34, 0, 0.08);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--foreground);
+        }
+
+        .metric-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .metric-change.positive {
+            color: var(--success);
+        }
+
+        .metric-change.negative {
+            color: var(--destructive);
+        }
+
+        .metric-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-icon.red {
+            background: rgba(169, 34, 0, 0.1);
+            color: var(--primary);
+        }
+
+        .metric-icon.green {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success);
+        }
+
+        .metric-icon.orange {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--warning);
+        }
+
+        .metric-icon.brown {
+            background: rgba(125, 102, 101, 0.1);
+            color: var(--secondary);
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 8;
+        }
+
+        .progress-ring-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-in-out;
+        }
+
+        .progress-ring-fill.primary {
+            stroke: var(--primary);
+        }
+
+        .progress-ring-fill.success {
+            stroke: var(--success);
+        }
+
+        .progress-ring-fill.warning {
+            stroke: var(--warning);
+        }
+
+        .heatmap-cell {
+            border-radius: 4px;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--genius-red-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(169, 34, 0, 0.25);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            transform: translateY(-1px);
+        }
+
+        .warm-shadow {
+            box-shadow: 0 4px 20px rgba(169, 34, 0, 0.08);
+        }
+
+        .stagger-animation {
+            animation: staggerIn 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes staggerIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .data-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .data-table th {
+            background: var(--muted);
+            color: var(--muted-foreground);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 16px;
+        }
+
+        .data-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .data-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:hover {
+            background: var(--muted);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar-expanded flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="genius-logo">G</div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">JoinGenius</h1>
+                        <p class="text-xs text-gray-500">Analytics Hub</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 px-4 mb-3">Analytics Views</h3>
+                    <a href="#" class="nav-item active">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Performance Overview</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        <span>Revenue Analytics</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Talent Insights</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="globe" class="w-4 h-4"></i>
+                        <span>Global Metrics</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 px-4 mb-3">Time Periods</h3>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span>Last 7 Days</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Last 30 Days</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                        <span>This Quarter</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                        <span>Custom Range</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 px-4 mb-3">Quick Reports</h3>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export Data</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="share" class="w-4 h-4"></i>
+                        <span>Share Report</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Print Dashboard</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white border-b border-gray-200 p-6 warm-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
+                        <p class="text-gray-600 mt-1">Global talent acquisition performance insights</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <button class="btn-outline text-xs">7D</button>
+                            <button class="btn-primary text-xs">30D</button>
+                            <button class="btn-outline text-xs">90D</button>
+                            <button class="btn-outline text-xs">1Y</button>
+                        </div>
+                        <button class="btn-outline flex items-center space-x-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export</span>
+                        </button>
+                        <button class="btn-primary flex items-center space-x-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+                <!-- Key Performance Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Revenue Metric -->
+                    <div class="metric-card p-6 stagger-animation">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="metric-icon red">
+                                <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                            </div>
+                            <div class="metric-change positive">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>+23.4%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">$847K</div>
+                        <p class="text-sm text-gray-500 mt-1">Monthly Revenue</p>
+                        <div class="mt-3 flex items-center space-x-2">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full transition-all duration-300" style="width: 78%"></div>
+                            </div>
+                            <span class="text-xs text-gray-500">78% of target</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Placements Metric -->
+                    <div class="metric-card success p-6 stagger-animation" style="animation-delay: 0.1s;">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="metric-icon green">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+                            <div class="metric-change positive">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>+12.8%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">247</div>
+                        <p class="text-sm text-gray-500 mt-1">Successful Placements</p>
+                        <div class="mt-3 flex items-center space-x-2">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full transition-all duration-300" style="width: 89%"></div>
+                            </div>
+                            <span class="text-xs text-gray-500">89% success rate</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Time to Hire -->
+                    <div class="metric-card warning p-6 stagger-animation" style="animation-delay: 0.2s;">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="metric-icon orange">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                            <div class="metric-change positive">
+                                <i data-lucide="trending-down" class="w-4 h-4"></i>
+                                <span>-15.2%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">4.2</div>
+                        <p class="text-sm text-gray-500 mt-1">Avg Days to Hire</p>
+                        <div class="mt-3 flex items-center space-x-2">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                <div class="bg-orange-500 h-2 rounded-full transition-all duration-300" style="width: 42%"></div>
+                            </div>
+                            <span class="text-xs text-gray-500">Below 5-day target</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Client Satisfaction -->
+                    <div class="metric-card secondary p-6 stagger-animation" style="animation-delay: 0.3s;">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="metric-icon brown">
+                                <i data-lucide="heart" class="w-6 h-6"></i>
+                            </div>
+                            <div class="metric-change positive">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>+2.1%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">9.6</div>
+                        <p class="text-sm text-gray-500 mt-1">Client Satisfaction</p>
+                        <div class="mt-3 flex items-center space-x-2">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                <div class="bg-yellow-600 h-2 rounded-full transition-all duration-300" style="width: 96%"></div>
+                            </div>
+                            <span class="text-xs text-gray-500">96% rating</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Revenue Trend Chart -->
+                    <div class="chart-container p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Revenue Trend</h3>
+                            <div class="flex items-center space-x-2 text-sm text-gray-500">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span>Monthly Revenue</span>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Global Performance Rings -->
+                    <div class="chart-container p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-6">Global Performance</h3>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <svg class="progress-ring mx-auto">
+                                    <circle cx="60" cy="60" r="50" class="progress-ring-bg"></circle>
+                                    <circle cx="60" cy="60" r="50" class="progress-ring-fill primary" 
+                                            stroke-dasharray="283 314" stroke-dashoffset="47"></circle>
+                                    <text x="60" y="55" text-anchor="middle" class="text-lg font-bold fill-current">89%</text>
+                                    <text x="60" y="75" text-anchor="middle" class="text-xs fill-gray-500">Americas</text>
+                                </svg>
+                            </div>
+                            <div class="text-center">
+                                <svg class="progress-ring mx-auto">
+                                    <circle cx="60" cy="60" r="50" class="progress-ring-bg"></circle>
+                                    <circle cx="60" cy="60" r="50" class="progress-ring-fill success" 
+                                            stroke-dasharray="267 314" stroke-dashoffset="63"></circle>
+                                    <text x="60" y="55" text-anchor="middle" class="text-lg font-bold fill-current">92%</text>
+                                    <text x="60" y="75" text-anchor="middle" class="text-xs fill-gray-500">Europe</text>
+                                </svg>
+                            </div>
+                            <div class="text-center">
+                                <svg class="progress-ring mx-auto">
+                                    <circle cx="60" cy="60" r="50" class="progress-ring-bg"></circle>
+                                    <circle cx="60" cy="60" r="50" class="progress-ring-fill warning" 
+                                            stroke-dasharray="251 314" stroke-dashoffset="79"></circle>
+                                    <text x="60" y="55" text-anchor="middle" class="text-lg font-bold fill-current">86%</text>
+                                    <text x="60" y="75" text-anchor="middle" class="text-xs fill-gray-500">APAC</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Heatmap -->
+                <div class="analytics-card p-6 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900">Weekly Performance Heatmap</h3>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500">
+                            <span>Low</span>
+                            <div class="flex space-x-1">
+                                <div class="w-3 h-3 bg-gray-200 rounded"></div>
+                                <div class="w-3 h-3 bg-yellow-200 rounded"></div>
+                                <div class="w-3 h-3 bg-yellow-400 rounded"></div>
+                                <div class="w-3 h-3 bg-red-400 rounded"></div>
+                                <div class="w-3 h-3 bg-red-600 rounded"></div>
+                            </div>
+                            <span>High</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2">
+                        <!-- Day headers -->
+                        <div class="text-xs text-center py-2 text-gray-500">Mon</div>
+                        <div class="text-xs text-center py-2 text-gray-500">Tue</div>
+                        <div class="text-xs text-center py-2 text-gray-500">Wed</div>
+                        <div class="text-xs text-center py-2 text-gray-500">Thu</div>
+                        <div class="text-xs text-center py-2 text-gray-500">Fri</div>
+                        <div class="text-xs text-center py-2 text-gray-500">Sat</div>
+                        <div class="text-xs text-center py-2 text-gray-500">Sun</div>
+                        
+                        <!-- Heatmap cells -->
+                        <div class="heatmap-cell w-8 h-8 bg-red-600" title="Monday: 98% performance"></div>
+                        <div class="heatmap-cell w-8 h-8 bg-red-400" title="Tuesday: 87% performance"></div>
+                        <div class="heatmap-cell w-8 h-8 bg-yellow-400" title="Wednesday: 72% performance"></div>
+                        <div class="heatmap-cell w-8 h-8 bg-red-600" title="Thursday: 95% performance"></div>
+                        <div class="heatmap-cell w-8 h-8 bg-red-500" title="Friday: 89% performance"></div>
+                        <div class="heatmap-cell w-8 h-8 bg-yellow-200" title="Saturday: 45% performance"></div>
+                        <div class="heatmap-cell w-8 h-8 bg-gray-200" title="Sunday: 28% performance"></div>
+                    </div>
+                </div>
+                
+                <!-- Top Performers Table -->
+                <div class="analytics-card p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900">Top Performing Campaigns</h3>
+                        <button class="btn-outline text-sm">View All</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="data-table w-full">
+                            <thead>
+                                <tr>
+                                    <th class="text-left">Campaign</th>
+                                    <th class="text-left">Client</th>
+                                    <th class="text-left">Success Rate</th>
+                                    <th class="text-left">Revenue</th>
+                                    <th class="text-left">Time to Hire</th>
+                                    <th class="text-left">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-medium text-gray-900">Senior React Developer</td>
+                                    <td class="text-gray-600">TechStartup Inc</td>
+                                    <td class="text-green-600 font-medium">96%</td>
+                                    <td class="text-gray-900 font-medium">$45,000</td>
+                                    <td class="text-gray-600">3.2 days</td>
+                                    <td><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium text-gray-900">Product Designer</td>
+                                    <td class="text-gray-600">DesignCorp</td>
+                                    <td class="text-green-600 font-medium">92%</td>
+                                    <td class="text-gray-900 font-medium">$38,500</td>
+                                    <td class="text-gray-600">2.8 days</td>
+                                    <td><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium text-gray-900">DevOps Engineer</td>
+                                    <td class="text-gray-600">CloudTech Ltd</td>
+                                    <td class="text-orange-600 font-medium">89%</td>
+                                    <td class="text-gray-900 font-medium">$52,000</td>
+                                    <td class="text-gray-600">4.1 days</td>
+                                    <td><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium text-gray-900">Data Scientist</td>
+                                    <td class="text-gray-600">AnalyticsPro</td>
+                                    <td class="text-green-600 font-medium">94%</td>
+                                    <td class="text-gray-900 font-medium">$41,200</td>
+                                    <td class="text-gray-600">3.7 days</td>
+                                    <td><span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs">Interview</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Revenue Chart
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [620000, 680000, 720000, 780000, 820000, 847000],
+                    borderColor: '#A92200',
+                    backgroundColor: 'rgba(169, 34, 0, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#A92200',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        },
+                        ticks: {
+                            color: '#7D6665',
+                            callback: function(value) {
+                                return '$' + (value/1000) + 'K';
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        },
+                        ticks: {
+                            color: '#7D6665'
+                        }
+                    }
+                },
+                elements: {
+                    point: {
+                        radius: 6,
+                        hoverRadius: 8
+                    }
+                }
+            }
+        });
+        
+        // Add stagger animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.stagger-animation');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            const progressBars = document.querySelectorAll('[style*="width"]');
+            progressBars.forEach(bar => {
+                const currentWidth = parseInt(bar.style.width);
+                const variation = Math.random() * 4 - 2; // ±2% variation
+                const newWidth = Math.max(0, Math.min(100, currentWidth + variation));
+                bar.style.width = newWidth + '%';
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

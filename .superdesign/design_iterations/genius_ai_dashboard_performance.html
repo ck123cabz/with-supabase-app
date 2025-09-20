@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Revenue Intelligence - Performance Monitoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: oklch(0.0900 0 0);
+            --foreground: oklch(0.9800 0 0);
+            --card: oklch(0.1200 0 0);
+            --card-foreground: oklch(0.9800 0 0);
+            --primary: oklch(0.65 0.25 280);
+            --primary-foreground: oklch(1.0000 0 0);
+            --secondary: oklch(0.2000 0 0);
+            --secondary-foreground: oklch(0.9800 0 0);
+            --muted: oklch(0.1800 0 0);
+            --muted-foreground: oklch(0.6500 0 0);
+            --accent: oklch(0.2200 0 0);
+            --accent-foreground: oklch(0.9800 0 0);
+            --destructive: oklch(0.60 0.25 15);
+            --destructive-foreground: oklch(1.0000 0 0);
+            --border: oklch(0.2500 0 0);
+            --input: oklch(0.2500 0 0);
+            --ring: oklch(0.65 0.25 280);
+            --success: oklch(0.70 0.20 160);
+            --warning: oklch(0.60 0.25 45);
+            --info: oklch(0.65 0.25 200);
+            --sidebar: oklch(0.1000 0 0);
+            --sidebar-foreground: oklch(0.9800 0 0);
+            --sidebar-border: oklch(0.2200 0 0);
+            --sidebar-accent: oklch(0.2200 0 0);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: oklch(var(--background)) !important;
+            color: oklch(var(--foreground)) !important;
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+        }
+
+        .perf-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .perf-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .kpi-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .kpi-card.trending-up::before {
+            background: oklch(var(--success));
+        }
+
+        .kpi-card.trending-down::before {
+            background: oklch(var(--destructive));
+        }
+
+        .kpi-card.trending-stable::before {
+            background: oklch(var(--warning));
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .metric-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .metric-sparkline {
+            height: 40px;
+            width: 100%;
+            background: oklch(var(--muted));
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sparkline-bar {
+            position: absolute;
+            bottom: 0;
+            width: 8px;
+            border-radius: 2px 2px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .alert-card {
+            background: oklch(var(--card));
+            border-left: 4px solid;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            transition: all 0.2s ease-out;
+        }
+
+        .alert-critical {
+            border-left-color: oklch(var(--destructive));
+            background: oklch(var(--destructive) / 0.05);
+        }
+
+        .alert-warning {
+            border-left-color: oklch(var(--warning));
+            background: oklch(var(--warning) / 0.05);
+        }
+
+        .alert-info {
+            border-left-color: oklch(var(--info));
+            background: oklch(var(--info) / 0.05);
+        }
+
+        .performance-gauge {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: oklch(var(--muted));
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-in-out;
+        }
+
+        .gauge-success {
+            stroke: oklch(var(--success));
+        }
+
+        .gauge-warning {
+            stroke: oklch(var(--warning));
+        }
+
+        .gauge-critical {
+            stroke: oklch(var(--destructive));
+        }
+
+        .gauge-text {
+            text-anchor: middle;
+            dominant-baseline: middle;
+            font-weight: 700;
+            font-size: 18px;
+            fill: oklch(var(--foreground));
+        }
+
+        .trend-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .trend-up {
+            background: oklch(var(--success));
+            color: oklch(var(--success-foreground));
+        }
+
+        .trend-down {
+            background: oklch(var(--destructive));
+            color: oklch(var(--destructive-foreground));
+        }
+
+        .trend-stable {
+            background: oklch(var(--warning));
+            color: oklch(var(--warning-foreground));
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-gradient-primary {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .real-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            background: oklch(var(--success) / 0.1);
+            color: oklch(var(--success));
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .real-time-dot {
+            width: 6px;
+            height: 6px;
+            background: oklch(var(--success));
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-expanded {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 50;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar-transition sidebar-expanded flex flex-col" style="background: oklch(var(--sidebar)); border-right: 1px solid oklch(var(--sidebar-border));">
+            <div class="p-6 border-b" style="border-color: oklch(var(--sidebar-border));">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 ai-gradient-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="sidebar-text">
+                        <h1 class="text-lg font-bold" style="color: oklch(var(--sidebar-foreground));">GENIUS</h1>
+                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Performance Monitor</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Monitoring Views</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors sidebar-text" style="background: oklch(var(--sidebar-accent)); color: oklch(var(--primary));">
+                        <i data-lucide="gauge" class="w-4 h-4"></i>
+                        <span>Real-time Dashboard</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        <span>Historical Trends</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        <span>Alerts & Anomalies</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">4</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                        <span>Custom Reports</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Key Metrics</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <div class="trend-indicator trend-up">
+                            <i data-lucide="arrow-up" class="w-3 h-3"></i>
+                        </div>
+                        <span>Revenue Growth</span>
+                        <span class="ml-auto text-xs text-success">+23%</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <div class="trend-indicator trend-down">
+                            <i data-lucide="arrow-down" class="w-3 h-3"></i>
+                        </div>
+                        <span>Response Time</span>
+                        <span class="ml-auto text-xs text-success">-15%</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <div class="trend-indicator trend-stable">
+                            <i data-lucide="minus" class="w-3 h-3"></i>
+                        </div>
+                        <span>Conversion Rate</span>
+                        <span class="ml-auto text-xs">89.3%</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">System Health</h3>
+                    <div class="px-3 py-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: oklch(var(--sidebar-foreground));">AI Engine</span>
+                            <span class="text-xs text-success">98.5%</span>
+                        </div>
+                        <div class="w-full rounded-full h-1" style="background: oklch(var(--muted));">
+                            <div class="h-1 rounded-full" style="width: 98.5%; background: oklch(var(--success));"></div>
+                        </div>
+                    </div>
+                    <div class="px-3 py-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: oklch(var(--sidebar-foreground));">Database</span>
+                            <span class="text-xs text-success">99.1%</span>
+                        </div>
+                        <div class="w-full rounded-full h-1" style="background: oklch(var(--muted));">
+                            <div class="h-1 rounded-full" style="width: 99.1%; background: oklch(var(--success));"></div>
+                        </div>
+                    </div>
+                    <div class="px-3 py-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: oklch(var(--sidebar-foreground));">API Services</span>
+                            <span class="text-xs text-warning">94.2%</span>
+                        </div>
+                        <div class="w-full rounded-full h-1" style="background: oklch(var(--muted));">
+                            <div class="h-1 rounded-full" style="width: 94.2%; background: oklch(var(--warning));"></div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="p-6" style="background: oklch(var(--card)); border-bottom: 1px solid oklch(var(--border));">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">Performance Monitoring</h1>
+                        <p class="mt-1" style="color: oklch(var(--muted-foreground));">Real-time system health and business metrics</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="real-time-badge">
+                            <div class="real-time-dot"></div>
+                            <span>Live Data</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button class="px-3 py-1 text-xs rounded border" style="border-color: oklch(var(--border)); color: oklch(var(--muted-foreground));">1H</button>
+                            <button class="px-3 py-1 text-xs rounded border" style="border-color: oklch(var(--border)); color: oklch(var(--muted-foreground));">6H</button>
+                            <button class="px-3 py-1 text-xs rounded" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">24H</button>
+                            <button class="px-3 py-1 text-xs rounded border" style="border-color: oklch(var(--border)); color: oklch(var(--muted-foreground));">7D</button>
+                        </div>
+                        <button class="flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors" style="background: oklch(var(--accent)); color: oklch(var(--accent-foreground));">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export Report</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Key Performance Indicators -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="kpi-card trending-up p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--success) / 0.1);">
+                                <i data-lucide="dollar-sign" class="w-5 h-5" style="color: oklch(var(--success));"></i>
+                            </div>
+                            <div class="metric-change" style="color: oklch(var(--success));">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>+23.4%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">$847K</div>
+                        <p class="text-sm mt-1" style="color: oklch(var(--muted-foreground));">Monthly Revenue</p>
+                        <div class="metric-sparkline mt-3">
+                            <div class="sparkline-bar" style="left: 5%; height: 60%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 15%; height: 45%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 25%; height: 70%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 35%; height: 55%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 45%; height: 80%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 55%; height: 65%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 65%; height: 90%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 75%; height: 75%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 85%; height: 95%; background: oklch(var(--success));"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card trending-up p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--primary) / 0.1);">
+                                <i data-lucide="users" class="w-5 h-5" style="color: oklch(var(--primary));"></i>
+                            </div>
+                            <div class="metric-change" style="color: oklch(var(--success));">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>+12.8%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">1,247</div>
+                        <p class="text-sm mt-1" style="color: oklch(var(--muted-foreground));">Active Candidates</p>
+                        <div class="metric-sparkline mt-3">
+                            <div class="sparkline-bar" style="left: 5%; height: 50%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 15%; height: 55%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 25%; height: 48%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 35%; height: 65%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 45%; height: 60%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 55%; height: 72%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 65%; height: 68%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 75%; height: 78%; background: oklch(var(--primary));"></div>
+                            <div class="sparkline-bar" style="left: 85%; height: 82%; background: oklch(var(--primary));"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card trending-down p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--success) / 0.1);">
+                                <i data-lucide="clock" class="w-5 h-5" style="color: oklch(var(--success));"></i>
+                            </div>
+                            <div class="metric-change" style="color: oklch(var(--success));">
+                                <i data-lucide="trending-down" class="w-4 h-4"></i>
+                                <span>-15.2%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">4.2hrs</div>
+                        <p class="text-sm mt-1" style="color: oklch(var(--muted-foreground));">Avg Response Time</p>
+                        <div class="metric-sparkline mt-3">
+                            <div class="sparkline-bar" style="left: 5%; height: 85%; background: oklch(var(--warning));"></div>
+                            <div class="sparkline-bar" style="left: 15%; height: 80%; background: oklch(var(--warning));"></div>
+                            <div class="sparkline-bar" style="left: 25%; height: 75%; background: oklch(var(--warning));"></div>
+                            <div class="sparkline-bar" style="left: 35%; height: 70%; background: oklch(var(--warning));"></div>
+                            <div class="sparkline-bar" style="left: 45%; height: 65%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 55%; height: 60%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 65%; height: 55%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 75%; height: 50%; background: oklch(var(--success));"></div>
+                            <div class="sparkline-bar" style="left: 85%; height: 45%; background: oklch(var(--success));"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card trending-stable p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--info) / 0.1);">
+                                <i data-lucide="brain" class="w-5 h-5" style="color: oklch(var(--info));"></i>
+                            </div>
+                            <div class="metric-change" style="color: oklch(var(--success));">
+                                <i data-lucide="minus" class="w-4 h-4"></i>
+                                <span>+0.3%</span>
+                            </div>
+                        </div>
+                        <div class="metric-value">96.8%</div>
+                        <p class="text-sm mt-1" style="color: oklch(var(--muted-foreground));">AI Accuracy Score</p>
+                        <div class="metric-sparkline mt-3">
+                            <div class="sparkline-bar" style="left: 5%; height: 90%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 15%; height: 92%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 25%; height: 89%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 35%; height: 94%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 45%; height: 91%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 55%; height: 93%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 65%; height: 95%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 75%; height: 92%; background: oklch(var(--info));"></div>
+                            <div class="sparkline-bar" style="left: 85%; height: 97%; background: oklch(var(--info));"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Gauges and Alerts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- System Performance Gauges -->
+                    <div class="lg:col-span-2 perf-card p-6">
+                        <h3 class="text-lg font-semibold mb-6">System Performance</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="120" height="120" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+                                        <circle cx="60" cy="60" r="50" class="gauge-fill gauge-success" 
+                                                stroke-dasharray="283 314" stroke-dashoffset="31"></circle>
+                                        <text x="60" y="55" class="gauge-text">94%</text>
+                                        <text x="60" y="75" class="text-xs" fill="oklch(var(--muted-foreground))">CPU</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: oklch(var(--muted-foreground));">CPU Performance</p>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="120" height="120" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+                                        <circle cx="60" cy="60" r="50" class="gauge-fill gauge-warning" 
+                                                stroke-dasharray="219 314" stroke-dashoffset="95"></circle>
+                                        <text x="60" y="55" class="gauge-text">78%</text>
+                                        <text x="60" y="75" class="text-xs" fill="oklch(var(--muted-foreground))">Memory</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: oklch(var(--muted-foreground));">Memory Usage</p>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="120" height="120" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+                                        <circle cx="60" cy="60" r="50" class="gauge-fill gauge-success" 
+                                                stroke-dasharray="298 314" stroke-dashoffset="16"></circle>
+                                        <text x="60" y="55" class="gauge-text">99%</text>
+                                        <text x="60" y="75" class="text-xs" fill="oklch(var(--muted-foreground))">Uptime</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: oklch(var(--muted-foreground));">System Uptime</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Alerts Panel -->
+                    <div class="perf-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Active Alerts</h3>
+                            <span class="text-xs px-2 py-1 rounded-full" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">4 Active</span>
+                        </div>
+                        <div class="space-y-3 max-h-80 overflow-y-auto">
+                            <div class="alert-card alert-critical">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex items-start space-x-2">
+                                        <i data-lucide="alert-circle" class="w-4 h-4 mt-1" style="color: oklch(var(--destructive));"></i>
+                                        <div>
+                                            <h4 class="text-sm font-medium">High Response Latency</h4>
+                                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">API response time exceeded 5s threshold</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs" style="color: oklch(var(--muted-foreground));">2m ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="alert-card alert-warning">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex items-start space-x-2">
+                                        <i data-lucide="alert-triangle" class="w-4 h-4 mt-1" style="color: oklch(var(--warning));"></i>
+                                        <div>
+                                            <h4 class="text-sm font-medium">Memory Usage High</h4>
+                                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">Memory utilization at 78%</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs" style="color: oklch(var(--muted-foreground));">5m ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="alert-card alert-info">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex items-start space-x-2">
+                                        <i data-lucide="info" class="w-4 h-4 mt-1" style="color: oklch(var(--info));"></i>
+                                        <div>
+                                            <h4 class="text-sm font-medium">AI Model Update</h4>
+                                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">Scheduled maintenance in 2 hours</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs" style="color: oklch(var(--muted-foreground));">1h ago</span>
+                                </div>
+                            </div>
+                            
+                            <div class="alert-card alert-warning">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex items-start space-x-2">
+                                        <i data-lucide="alert-triangle" class="w-4 h-4 mt-1" style="color: oklch(var(--warning));"></i>
+                                        <div>
+                                            <h4 class="text-sm font-medium">Campaign Stall Risk</h4>
+                                            <p class="text-xs" style="color: oklch(var(--muted-foreground));">3 campaigns without activity >48h</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs" style="color: oklch(var(--muted-foreground));">2h ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="perf-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Response Time Trend</h3>
+                            <div class="flex space-x-1">
+                                <div class="w-3 h-3 rounded-full" style="background: oklch(var(--primary));"></div>
+                                <span class="text-xs ml-2" style="color: oklch(var(--muted-foreground));">Avg Response</span>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="responseTimeChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="perf-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Campaign Success Rate</h3>
+                            <div class="flex space-x-4">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-3 h-3 rounded-full" style="background: oklch(var(--success));"></div>
+                                    <span class="text-xs" style="color: oklch(var(--muted-foreground));">Success</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-3 h-3 rounded-full" style="background: oklch(var(--destructive));"></div>
+                                    <span class="text-xs" style="color: oklch(var(--muted-foreground));">Failed</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="successRateChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Response Time Chart
+        const ctxResponse = document.getElementById('responseTimeChart').getContext('2d');
+        new Chart(ctxResponse, {
+            type: 'line',
+            data: {
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                datasets: [{
+                    label: 'Response Time (seconds)',
+                    data: [6.2, 5.8, 4.1, 3.9, 4.2, 4.8, 4.2],
+                    borderColor: 'oklch(0.65 0.25 280)',
+                    backgroundColor: 'oklch(0.65 0.25 280 / 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'oklch(0.25 0 0)'
+                        },
+                        ticks: {
+                            color: 'oklch(0.65 0 0)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'oklch(0.25 0 0)'
+                        },
+                        ticks: {
+                            color: 'oklch(0.65 0 0)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Success Rate Chart
+        const ctxSuccess = document.getElementById('successRateChart').getContext('2d');
+        new Chart(ctxSuccess, {
+            type: 'doughnut',
+            data: {
+                labels: ['Success', 'Failed'],
+                datasets: [{
+                    data: [89, 11],
+                    backgroundColor: [
+                        'oklch(0.70 0.20 160)',
+                        'oklch(0.60 0.25 15)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+        
+        // Add animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.kpi-card, .perf-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            const metrics = document.querySelectorAll('.metric-value');
+            metrics.forEach(metric => {
+                const currentValue = metric.textContent;
+                // Add subtle random variations to simulate real-time updates
+                if (Math.random() < 0.3) {
+                    metric.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        metric.style.transform = 'scale(1)';
+                    }, 200);
+                }
+            });
+        }, 3000);
+    </script>
+</body>
+</html>

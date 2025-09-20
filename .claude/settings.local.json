@@ -47,7 +47,7 @@
   ],
   "statusLine": {
     "type": "command",
-    "command": "/Users/s0mebody/.claude/statusline/statusline.sh",
+    "command": "~/.claude/ccline/ccline",
     "padding": 0
   },
   "outputStyle": "default"

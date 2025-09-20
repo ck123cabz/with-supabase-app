@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoinGenius - Intelligence Platform (Modern Dark)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Modern Dark Theme - Inspired by Linear, Vercel, and GitHub */
+            --genius-dark-bg: #0A0A0A;           /* Deep black background */
+            --genius-dark-card: #111111;        /* Card background */
+            --genius-dark-elevated: #1A1A1A;    /* Elevated surfaces */
+            --genius-dark-border: #2A2A2A;      /* Subtle borders */
+            --genius-text-primary: #FFFFFF;     /* Primary text */
+            --genius-text-secondary: #A1A1A1;   /* Secondary text */
+            --genius-text-muted: #6B6B6B;       /* Muted text */
+            
+            /* Modern accent colors */
+            --genius-accent-blue: #3B82F6;      /* Primary blue */
+            --genius-accent-emerald: #10B981;   /* Success green */
+            --genius-accent-amber: #F59E0B;     /* Warning amber */
+            --genius-accent-rose: #EF4444;      /* Error red */
+            --genius-accent-purple: #8B5CF6;    /* Purple accent */
+            --genius-accent-cyan: #06B6D4;      /* Cyan accent */
+            
+            /* Theme Variables mapped to modern dark colors */
+            --background: var(--genius-dark-bg);
+            --foreground: var(--genius-text-primary);
+            --card: var(--genius-dark-card);
+            --card-foreground: var(--genius-text-primary);
+            --primary: var(--genius-accent-blue);
+            --primary-foreground: var(--genius-text-primary);
+            --secondary: var(--genius-dark-elevated);
+            --secondary-foreground: var(--genius-text-primary);
+            --muted: var(--genius-dark-elevated);
+            --muted-foreground: var(--genius-text-muted);
+            --accent: var(--genius-dark-elevated);
+            --accent-foreground: var(--genius-text-primary);
+            --border: var(--genius-dark-border);
+            --success: var(--genius-accent-emerald);
+            --success-foreground: var(--genius-text-primary);
+            --warning: var(--genius-accent-amber);
+            --warning-foreground: var(--genius-dark-bg);
+            --destructive: var(--genius-accent-rose);
+            --destructive-foreground: var(--genius-text-primary);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: var(--background) !important;
+            color: var(--foreground) !important;
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+        }
+
+        .genius-logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--genius-accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: all 0.2s ease-out;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .view-container {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .view-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common Card Styles */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary);
+        }
+
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--genius-accent-purple));
+        }
+
+        .metric-card.success::before {
+            background: linear-gradient(90deg, var(--success), var(--genius-accent-cyan));
+        }
+
+        .metric-card.warning::before {
+            background: linear-gradient(90deg, var(--warning), var(--genius-accent-rose));
+        }
+
+        .metric-card.secondary::before {
+            background: linear-gradient(90deg, var(--genius-accent-purple), var(--primary));
+        }
+
+        /* Campaign Cards */
+        .campaign-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            border-color: var(--primary);
+        }
+
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--genius-accent-purple));
+            border-radius: 16px 16px 0 0;
+        }
+
+        .campaign-card.status-warning::before {
+            background: linear-gradient(90deg, var(--warning), var(--genius-accent-rose));
+        }
+
+        .campaign-card.status-critical::before {
+            background: linear-gradient(90deg, var(--destructive), var(--genius-accent-rose));
+        }
+
+        .campaign-card.status-success::before {
+            background: linear-gradient(90deg, var(--success), var(--genius-accent-cyan));
+        }
+
+        /* Pipeline Cards */
+        .candidate-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary);
+        }
+
+        .pipeline-column {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-height: 500px;
+        }
+
+        /* AI Components */
+        .ai-insight-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-insight-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary);
+        }
+
+        .ai-insight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--genius-accent-purple), var(--genius-accent-cyan));
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: var(--success);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+        }
+
+        .status-warning {
+            background: var(--warning);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+        }
+
+        .status-critical {
+            background: var(--destructive);
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            background: var(--muted);
+            border-radius: 8px;
+            overflow: hidden;
+            height: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.3s ease-out;
+        }
+
+        .progress-fill.success {
+            background: linear-gradient(90deg, var(--success), var(--genius-accent-cyan));
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, var(--warning), var(--genius-accent-rose));
+        }
+
+        .progress-fill.critical {
+            background: linear-gradient(90deg, var(--destructive), var(--genius-accent-rose));
+        }
+
+        /* Buttons - Modern Dark style */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--genius-accent-purple));
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--genius-accent-purple), var(--primary));
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--secondary-foreground);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--genius-dark-elevated);
+            transform: translateY(-1px);
+            border-color: var(--primary);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Avatars and Icons */
+        .candidate-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--genius-accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .metric-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-icon.blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary);
+        }
+
+        .metric-icon.green {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .metric-icon.amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .metric-icon.purple {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--genius-accent-purple);
+        }
+
+        /* Performance Gauges */
+        .performance-gauge {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-in-out;
+        }
+
+        .gauge-success {
+            stroke: var(--success);
+        }
+
+        .gauge-warning {
+            stroke: var(--warning);
+        }
+
+        .gauge-critical {
+            stroke: var(--destructive);
+        }
+
+        /* Animations */
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .glow-shadow {
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--muted);
+            color: var(--muted-foreground);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* View-specific styles */
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--foreground);
+        }
+
+        .ai-confidence-high {
+            background: linear-gradient(90deg, var(--success), rgba(16, 185, 129, 0.8));
+        }
+
+        .ai-confidence-medium {
+            background: linear-gradient(90deg, var(--warning), rgba(245, 158, 11, 0.8));
+        }
+
+        .ai-confidence-low {
+            background: linear-gradient(90deg, var(--destructive), rgba(239, 68, 68, 0.8));
+        }
+
+        /* Modern dark specific header styling */
+        .genius-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Modern dark specific main content area */
+        .genius-content {
+            background: var(--background);
+        }
+
+        /* Special modern dark effects */
+        .glass-effect {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), 0 0 40px rgba(139, 92, 246, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar-expanded flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b" style="border-color: var(--border);">
+                <div class="flex items-center space-x-3">
+                    <div class="genius-logo neon-glow">G</div>
+                    <div>
+                        <h1 class="text-lg font-bold" style="color: var(--foreground);">JoinGenius</h1>
+                        <p class="text-xs" style="color: var(--muted-foreground);">Intelligence Platform</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- Main Views -->
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider px-4 mb-3" style="color: var(--muted-foreground);">Intelligence Views</h3>
+                    
+                    <div class="nav-item active" onclick="switchView('ai-intelligence')">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span>AI Intelligence Center</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('performance')">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Performance Monitoring</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('pipeline')">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Candidate Pipeline</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('campaigns')">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Campaign Management</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('analytics')">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Analytics Dashboard</span>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider px-4 mb-3" style="color: var(--muted-foreground);">Live Stats</h3>
+                    <div class="px-4 py-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Active Campaigns</span>
+                            <span class="text-sm font-bold" style="color: var(--foreground);">12</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">AI Accuracy</span>
+                            <span class="text-sm font-bold" style="color: var(--success);">96.8%</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Revenue MTD</span>
+                            <span class="text-sm font-bold" style="color: var(--primary);">$847K</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Success Rate</span>
+                            <span class="text-sm font-bold" style="color: var(--success);">89%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider px-4 mb-3" style="color: var(--muted-foreground);">Quick Actions</h3>
+                    <div class="nav-item">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>New Campaign</span>
+                    </div>
+                    <div class="nav-item">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export Report</span>
+                    </div>
+                    <div class="nav-item">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Settings</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Dynamic Header -->
+            <header id="main-header" class="genius-header p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 id="view-title" class="text-3xl font-bold" style="color: var(--foreground);">AI Intelligence Center</h1>
+                        <p id="view-subtitle" class="mt-1" style="color: var(--muted-foreground);">Advanced pattern recognition and predictive analytics</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 px-3 py-2 rounded-full glass-effect">
+                            <div class="w-2 h-2 rounded-full pulse-animation" style="background: var(--success);"></div>
+                            <span class="text-sm font-medium" style="color: var(--success);">Live Data</span>
+                        </div>
+                        <button class="btn-outline flex items-center space-x-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Refresh</span>
+                        </button>
+                        <button class="btn-primary flex items-center space-x-2">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                            <span>Quick Action</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- View Content -->
+            <main class="flex-1 overflow-y-auto p-6 genius-content">
+                
+                <!-- AI Intelligence Center View -->
+                <div id="ai-intelligence" class="view-container active">
+                    <!-- AI Recommendation Engine -->
+                    <div class="ai-insight-card p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="brain" class="w-6 h-6" style="color: var(--primary);"></i>
+                                <h2 class="text-xl font-semibold">AI Recommendation Engine</h2>
+                            </div>
+                            <span class="text-sm px-3 py-1 rounded-full glass-effect" style="color: var(--success);">97.3% Accuracy</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium">High Confidence</h3>
+                                    <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white">94%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">TechStartup ready for Phase 4 progression with 3 strong candidates.</p>
+                                <button class="btn-primary w-full text-sm">Execute Recommendation</button>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium">Medium Confidence</h3>
+                                    <span class="ai-confidence-medium text-xs px-2 py-1 rounded-full text-white">67%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">FinanceCorp shows mixed signals. Smart intervention may help.</p>
+                                <button class="btn-secondary w-full text-sm">Review & Decide</button>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium">Learning Pattern</h3>
+                                    <span class="ai-confidence-low text-xs px-2 py-1 rounded-full text-white">23%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">New pattern in StartupXYZ data. Collecting more information.</p>
+                                <button class="btn-outline w-full text-sm">Monitor Pattern</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pattern Detection -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Pattern Detection Matrix</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 rounded-full" style="background: var(--success);"></div>
+                                        <span class="text-sm font-medium">High Response Rate Pattern</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white" style="background: var(--success);">Strong</span>
+                                        <span class="text-sm">89%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 rounded-full pulse-animation" style="background: var(--warning);"></div>
+                                        <span class="text-sm font-medium">Weekend Conversion Drop</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white" style="background: var(--warning);">Emerging</span>
+                                        <span class="text-sm">34%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 rounded-full" style="background: var(--genius-accent-cyan);"></div>
+                                        <span class="text-sm font-medium">Tech Stack Correlation</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white" style="background: var(--genius-accent-cyan);">Confirmed</span>
+                                        <span class="text-sm">76%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Success Predictions</h3>
+                            <div class="space-y-4">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">TechStartup Inc</span>
+                                        <span class="text-sm" style="color: var(--success);">94%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill success" style="width: 94%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">High engagement signals detected</p>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">FinanceCorp</span>
+                                        <span class="text-sm" style="color: var(--warning);">67%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill warning" style="width: 67%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">Mixed signals, needs attention</p>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">StartupXYZ</span>
+                                        <span class="text-sm" style="color: var(--destructive);">23%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill critical" style="width: 23%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">Declining engagement pattern</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Monitoring View -->
+                <div id="performance" class="view-container">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="metric-card p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon blue">
+                                    <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">+23.4%</div>
+                            </div>
+                            <div class="metric-value">$847K</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">Monthly Revenue</p>
+                        </div>
+                        
+                        <div class="metric-card success p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon green">
+                                    <i data-lucide="users" class="w-6 h-6"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">+12.8%</div>
+                            </div>
+                            <div class="metric-value">1,247</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">Active Candidates</p>
+                        </div>
+                        
+                        <div class="metric-card warning p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon amber">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">-15.2%</div>
+                            </div>
+                            <div class="metric-value">4.2</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">Avg Days to Hire</p>
+                        </div>
+                        
+                        <div class="metric-card secondary p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon purple">
+                                    <i data-lucide="brain" class="w-6 h-6"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">+0.3%</div>
+                            </div>
+                            <div class="metric-value">96.8%</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">AI Accuracy</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Performance Gauges -->
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold mb-6">System Performance</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="120" height="120" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+                                        <circle cx="60" cy="60" r="50" class="gauge-fill gauge-success" 
+                                                stroke-dasharray="283 314" stroke-dashoffset="31"></circle>
+                                        <text x="60" y="55" class="text-lg font-bold" text-anchor="middle" fill="white">94%</text>
+                                        <text x="60" y="75" class="text-xs" text-anchor="middle" fill="var(--muted-foreground)">CPU</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: var(--muted-foreground);">CPU Performance</p>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="120" height="120" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+                                        <circle cx="60" cy="60" r="50" class="gauge-fill gauge-warning" 
+                                                stroke-dasharray="219 314" stroke-dashoffset="95"></circle>
+                                        <text x="60" y="55" class="text-lg font-bold" text-anchor="middle" fill="white">78%</text>
+                                        <text x="60" y="75" class="text-xs" text-anchor="middle" fill="var(--muted-foreground)">Memory</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: var(--muted-foreground);">Memory Usage</p>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="120" height="120" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+                                        <circle cx="60" cy="60" r="50" class="gauge-fill gauge-success" 
+                                                stroke-dasharray="298 314" stroke-dashoffset="16"></circle>
+                                        <text x="60" y="55" class="text-lg font-bold" text-anchor="middle" fill="white">99%</text>
+                                        <text x="60" y="75" class="text-xs" text-anchor="middle" fill="var(--muted-foreground)">Uptime</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: var(--muted-foreground);">System Uptime</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Candidate Pipeline View -->
+                <div id="pipeline" class="view-container">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <!-- New Leads Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">New Leads</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: var(--muted); color: var(--muted-foreground);">23</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs">AS</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Alex Smith</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">React Developer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">AI Match: 94%</div>
+                                </div>
+                                
+                                <div class="candidate-card p-3">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--genius-accent-cyan);">MJ</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Maria Johnson</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">UX Designer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">AI Match: 78%</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Qualified Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">Qualified</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: rgba(59, 130, 246, 0.2); color: var(--primary);">18</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--success);">DB</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">David Brown</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">Full Stack</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">AI Match: 96%</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Interview Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">Interview</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: rgba(6, 182, 212, 0.2); color: var(--genius-accent-cyan);">12</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--genius-accent-purple);">TC</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Tom Chen</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">ML Engineer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">Score: 8.5/10</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Offer Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">Offer</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: rgba(16, 185, 129, 0.2); color: var(--success);">8</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--warning);">SK</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Sarah Kim</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">Designer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--warning);">Pending Decision</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Campaign Management View -->
+                <div id="campaigns" class="view-container">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <div class="campaign-card status-success p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="status-indicator status-active"></div>
+                                    <span class="text-sm font-medium" style="color: var(--success);">Phase 3 - Active</span>
+                                </div>
+                                <button class="p-1 rounded" style="background: var(--muted);">
+                                    <i data-lucide="more-horizontal" class="w-4 h-4" style="color: var(--muted-foreground);"></i>
+                                </button>
+                            </div>
+                            
+                            <h3 class="text-lg font-semibold mb-2" style="color: var(--foreground);">TechStartup Inc</h3>
+                            <p class="text-sm mb-4" style="color: var(--muted-foreground);">Senior Frontend Engineer • React/TypeScript</p>
+                            
+                            <div class="space-y-3 mb-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm" style="color: var(--muted-foreground);">Progress</span>
+                                    <span class="text-sm font-medium" style="color: var(--foreground);">3/8 phases</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 37.5%;"></div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span style="color: var(--muted-foreground);">AI Score</span>
+                                    <span class="font-medium" style="color: var(--success);">94%</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-primary w-full text-sm">Advance to Phase 4</button>
+                        </div>
+                        
+                        <div class="campaign-card status-warning p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="status-indicator status-warning"></div>
+                                    <span class="text-sm font-medium" style="color: var(--warning);">Phase 6 - At Risk</span>
+                                </div>
+                                <button class="p-1 rounded" style="background: var(--muted);">
+                                    <i data-lucide="more-horizontal" class="w-4 h-4" style="color: var(--muted-foreground);"></i>
+                                </button>
+                            </div>
+                            
+                            <h3 class="text-lg font-semibold mb-2" style="color: var(--foreground);">FinanceCorp Ltd</h3>
+                            <p class="text-sm mb-4" style="color: var(--muted-foreground);">Backend Developer • Python/Django</p>
+                            
+                            <div class="space-y-3 mb-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm" style="color: var(--muted-foreground);">Progress</span>
+                                    <span class="text-sm font-medium" style="color: var(--foreground);">6/8 phases</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill warning" style="width: 75%;"></div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span style="color: var(--muted-foreground);">AI Score</span>
+                                    <span class="font-medium" style="color: var(--warning);">67%</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-secondary w-full text-sm">Send Follow-up</button>
+                        </div>
+                        
+                        <div class="campaign-card status-critical p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="status-indicator status-critical"></div>
+                                    <span class="text-sm font-medium" style="color: var(--destructive);">Phase 4 - Critical</span>
+                                </div>
+                                <button class="p-1 rounded" style="background: var(--muted);">
+                                    <i data-lucide="more-horizontal" class="w-4 h-4" style="color: var(--muted-foreground);"></i>
+                                </button>
+                            </div>
+                            
+                            <h3 class="text-lg font-semibold mb-2" style="color: var(--foreground);">StartupXYZ</h3>
+                            <p class="text-sm mb-4" style="color: var(--muted-foreground);">Full Stack Developer • Node.js/React</p>
+                            
+                            <div class="space-y-3 mb-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm" style="color: var(--muted-foreground);">Progress</span>
+                                    <span class="text-sm font-medium" style="color: var(--foreground);">4/8 phases</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill critical" style="width: 50%;"></div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between text-sm">
+                                    <span style="color: var(--muted-foreground);">AI Score</span>
+                                    <span class="font-medium" style="color: var(--destructive);">23%</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn-outline w-full text-sm">Review & Pause</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics Dashboard View -->
+                <div id="analytics" class="view-container">
+                    <!-- Revenue Chart -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Revenue Trend</h3>
+                                <div class="flex items-center space-x-2 text-sm" style="color: var(--muted-foreground);">
+                                    <div class="w-3 h-3 rounded-full" style="background: var(--primary);"></div>
+                                    <span>Monthly Revenue</span>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-bold" style="color: var(--foreground);">89%</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Success Rate</p>
+                                    </div>
+                                    <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: rgba(16, 185, 129, 0.2);">
+                                        <i data-lucide="trending-up" class="w-8 h-8" style="color: var(--success);"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-bold" style="color: var(--foreground);">4.2 days</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Avg. Time to Hire</p>
+                                    </div>
+                                    <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: rgba(6, 182, 212, 0.2);">
+                                        <i data-lucide="clock" class="w-8 h-8" style="color: var(--genius-accent-cyan);"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-bold" style="color: var(--foreground);">247</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Active Candidates</p>
+                                    </div>
+                                    <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background: rgba(139, 92, 246, 0.2);">
+                                        <i data-lucide="users" class="w-8 h-8" style="color: var(--genius-accent-purple);"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // View switching functionality
+        function switchView(viewId) {
+            // Hide all views
+            const views = document.querySelectorAll('.view-container');
+            views.forEach(view => view.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Update navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Update header
+            updateHeader(viewId);
+        }
+        
+        function updateHeader(viewId) {
+            const titles = {
+                'ai-intelligence': {
+                    title: 'AI Intelligence Center',
+                    subtitle: 'Advanced pattern recognition and predictive analytics'
+                },
+                'performance': {
+                    title: 'Performance Monitoring',
+                    subtitle: 'Real-time system health and business metrics'
+                },
+                'pipeline': {
+                    title: 'Candidate Pipeline',
+                    subtitle: 'Track and optimize your recruitment pipeline'
+                },
+                'campaigns': {
+                    title: 'Campaign Management',
+                    subtitle: 'Orchestrate global talent acquisition campaigns'
+                },
+                'analytics': {
+                    title: 'Analytics Dashboard',
+                    subtitle: 'Global talent acquisition performance insights'
+                }
+            };
+            
+            document.getElementById('view-title').textContent = titles[viewId].title;
+            document.getElementById('view-subtitle').textContent = titles[viewId].subtitle;
+        }
+        
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', () => {
+            // Revenue Chart (only initialize if canvas exists and is visible)
+            const canvas = document.getElementById('revenueChart');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [620000, 680000, 720000, 780000, 820000, 847000],
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: { color: 'rgba(255,255,255,0.1)' },
+                                ticks: {
+                                    color: '#A1A1A1',
+                                    callback: function(value) {
+                                        return '$' + (value/1000) + 'K';
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { color: 'rgba(255,255,255,0.1)' },
+                                ticks: { color: '#A1A1A1' }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

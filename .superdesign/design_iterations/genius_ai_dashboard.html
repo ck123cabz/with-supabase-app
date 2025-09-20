@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Revenue Intelligence Platform - AI Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="genius_ai_theme.css">
+    <style>
+        /* Custom animations and micro-interactions */
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-collapsed {
+            width: 64px;
+        }
+        
+        .sidebar-expanded {
+            width: 280px;
+        }
+        
+        .command-palette {
+            backdrop-filter: blur(12px);
+            background: rgba(18, 18, 18, 0.95);
+        }
+        
+        .ai-insight-card {
+            transition: all 0.2s ease-out;
+        }
+        
+        .ai-insight-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+        }
+        
+        .campaign-row {
+            transition: all 0.2s ease-out;
+        }
+        
+        .campaign-row:hover {
+            background: rgba(65, 65, 65, 0.1);
+            border-left: 3px solid oklch(0.65 0.25 280);
+        }
+        
+        .metric-card {
+            transition: all 0.2s ease-out;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+        }
+        
+        .success-celebration {
+            animation: celebrationPulse 2s infinite;
+        }
+        
+        @keyframes celebrationPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .ai-confidence-high {
+            background: linear-gradient(90deg, oklch(0.70 0.20 160), oklch(0.65 0.25 280));
+        }
+        
+        .ai-confidence-medium {
+            background: linear-gradient(90deg, oklch(0.60 0.25 15), oklch(0.55 0.20 45));
+        }
+        
+        .ai-confidence-low {
+            background: linear-gradient(90deg, oklch(0.50 0.15 200), oklch(0.45 0.10 180));
+        }
+        
+        .status-success {
+            color: oklch(0.70 0.20 160);
+            background: oklch(0.70 0.20 160 / 0.1);
+        }
+        
+        .status-warning {
+            color: oklch(0.60 0.25 15);
+            background: oklch(0.60 0.25 15 / 0.1);
+        }
+        
+        .status-error {
+            color: oklch(0.60 0.25 15);
+            background: oklch(0.60 0.25 15 / 0.1);
+        }
+        
+        .command-palette-hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        
+        .command-palette-visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: all;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .revenue-gradient {
+            background: linear-gradient(135deg, oklch(0.70 0.20 160), oklch(0.65 0.25 280));
+        }
+        
+        .ai-gradient-primary {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .stagger-animation {
+            animation: staggerIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes staggerIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger-delay-1 { animation-delay: 0.1s; }
+        .stagger-delay-2 { animation-delay: 0.2s; }
+        .stagger-delay-3 { animation-delay: 0.3s; }
+        .stagger-delay-4 { animation-delay: 0.4s; }
+        
+        .mobile-sidebar-overlay {
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-expanded {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 50;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans antialiased">
+    <!-- Main Container -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar-transition sidebar-expanded bg-sidebar border-r border-sidebar-border flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b border-sidebar-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 ai-gradient-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="brain" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="sidebar-text">
+                        <h1 class="text-lg font-bold text-sidebar-foreground">GENIUS</h1>
+                        <p class="text-xs text-muted-foreground">Revenue Intelligence</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Command Palette Trigger -->
+            <div class="p-4 border-b border-sidebar-border">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="h-4 w-4 text-muted-foreground"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        placeholder="Search campaigns, actions... (⌘K)" 
+                        class="w-full pl-10 pr-4 py-2 bg-input border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                        onclick="openCommandPalette()"
+                    >
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- Campaign Management -->
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider sidebar-text">Campaign Management</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        <span>Active Campaigns</span>
+                        <span class="ml-auto bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">6</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span>Campaign Templates</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Phase Controls</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                        <span>AI Unlock Recommendations</span>
+                    </a>
+                </div>
+                
+                <!-- Analytics & Intelligence -->
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider sidebar-text">Analytics & Intelligence</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                        <span>Revenue Tracking</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span>Pattern Recognition</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Conversion Analytics</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Success Probability Scoring</span>
+                    </a>
+                </div>
+                
+                <!-- Collaboration -->
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider sidebar-text">Collaboration</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Team Presence</span>
+                        <span class="ml-auto text-xs text-success">8/12</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="message-square" class="w-4 h-4"></i>
+                        <span>Messages & Updates</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span>Notifications</span>
+                        <span class="ml-auto bg-destructive text-destructive-foreground text-xs px-2 py-1 rounded-full">3</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors sidebar-text">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Interview Coordination</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-sidebar-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="text-sm font-medium text-primary-foreground">JS</span>
+                    </div>
+                    <div class="sidebar-text">
+                        <p class="text-sm font-medium text-sidebar-foreground">Jordan Smith</p>
+                        <p class="text-xs text-muted-foreground">AI Operator</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Sidebar Overlay -->
+        <div id="mobile-overlay" class="mobile-sidebar-overlay fixed inset-0 z-40 hidden"></div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-card border-b border-border p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">AI Command Center</h1>
+                        <p class="text-muted-foreground mt-1">Real-time intelligence for revenue optimization</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 bg-success/10 text-success px-3 py-1 rounded-full">
+                            <div class="w-2 h-2 bg-success rounded-full pulse-animation"></div>
+                            <span class="text-sm font-medium">Live</span>
+                        </div>
+                        <button class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Refresh</span>
+                        </button>
+                        <button class="p-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                        <button class="p-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- AI Insights Panel -->
+                <div class="ai-insight-card bg-card border border-border rounded-lg p-6 stagger-animation">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="brain" class="w-5 h-5 text-primary"></i>
+                            <h2 class="text-lg font-semibold">AI Insights & Recommendations</h2>
+                        </div>
+                        <span class="text-sm text-muted-foreground">94% Confidence</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="p-4 border border-border rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-medium">TechStartup Ready for Phase 4</h3>
+                                <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white">94%</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">High success probability detected. Ready to unlock Phase 4 with 3 strong candidates.</p>
+                            <button class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-lg hover:bg-primary/90 transition-colors">
+                                Unlock Phase 4
+                            </button>
+                        </div>
+                        
+                        <div class="p-4 border border-border rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-medium">FinanceCorp Needs Follow-up</h3>
+                                <span class="ai-confidence-medium text-xs px-2 py-1 rounded-full text-white">27%</span>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">32 hours overdue. AI recommends smart intervention to prevent campaign stall.</p>
+                            <button class="w-full bg-warning text-warning-foreground py-2 px-4 rounded-lg hover:bg-warning/90 transition-colors">
+                                Send Smart Nudge
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button class="flex-1 bg-accent text-accent-foreground py-2 px-4 rounded-lg hover:bg-accent/90 transition-colors">
+                            Apply Pattern Recognition
+                        </button>
+                        <button class="flex-1 bg-secondary text-secondary-foreground py-2 px-4 rounded-lg hover:bg-secondary/90 transition-colors">
+                            Accelerate Campaign
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Campaign Status Table -->
+                <div class="bg-card border border-border rounded-lg overflow-hidden stagger-animation stagger-delay-1">
+                    <div class="p-6 border-b border-border">
+                        <h2 class="text-lg font-semibold">Live Campaign Status</h2>
+                        <p class="text-sm text-muted-foreground">Real-time updates with AI scoring</p>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-muted">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Client</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Phase</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Health</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">AI Score</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Last Response</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">AI Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border">
+                                <tr class="campaign-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium">TechStartup</div>
+                                        <div class="text-sm text-muted-foreground">Senior Frontend Engineer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs">Phase 3</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="status-success px-2 py-1 rounded-full text-xs">🟢 Healthy</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white">94%</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">✅ 2hr ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">🔓 Ready for Phase 4</td>
+                                </tr>
+                                
+                                <tr class="campaign-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium">FinanceCorp</div>
+                                        <div class="text-sm text-muted-foreground">Backend Developer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="bg-warning text-warning-foreground px-2 py-1 rounded-full text-xs">Phase 6</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="status-warning px-2 py-1 rounded-full text-xs">🟡 At Risk</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="ai-confidence-medium text-xs px-2 py-1 rounded-full text-white">27%</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">⚠️ 32hr ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">📧 Smart intervention req.</td>
+                                </tr>
+                                
+                                <tr class="campaign-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium">StartupXYZ</div>
+                                        <div class="text-sm text-muted-foreground">Full Stack Developer</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="bg-destructive text-destructive-foreground px-2 py-1 rounded-full text-xs">Phase 4</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="status-error px-2 py-1 rounded-full text-xs">🔴 Critical</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="ai-confidence-low text-xs px-2 py-1 rounded-full text-white">12%</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">❌ 72hr ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">⏸️ Suggest pause</td>
+                                </tr>
+                                
+                                <tr class="campaign-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium">MedTech Inc</div>
+                                        <div class="text-sm text-muted-foreground">Data Scientist</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="bg-success text-success-foreground px-2 py-1 rounded-full text-xs">Phase 5</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="status-success px-2 py-1 rounded-full text-xs">🟢 Healthy</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white">89%</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">✅ 4hr ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">⚡ Accelerate to P6</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Revenue Intelligence Dashboard -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 stagger-animation stagger-delay-2">
+                    <div class="metric-card bg-card border border-border rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
+                                <i data-lucide="dollar-sign" class="w-5 h-5 text-success"></i>
+                            </div>
+                            <span class="text-sm text-success">+15%</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">$127,500</h3>
+                            <p class="text-sm text-muted-foreground">Revenue Pipeline</p>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-success h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card bg-card border border-border rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i data-lucide="clock" class="w-5 h-5 text-primary"></i>
+                            </div>
+                            <span class="text-sm text-success">⬇️</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">6.2hrs</h3>
+                            <p class="text-sm text-muted-foreground">Avg Response Time</p>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card bg-card border border-border rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center">
+                                <i data-lucide="target" class="w-5 h-5 text-warning"></i>
+                            </div>
+                            <span class="text-sm text-success">⬆️</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">78%</h3>
+                            <p class="text-sm text-muted-foreground">Conversion Rate</p>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-warning h-2 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card bg-card border border-border rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 bg-info/10 rounded-lg flex items-center justify-center">
+                                <i data-lucide="brain" class="w-5 h-5 text-info"></i>
+                            </div>
+                            <span class="text-sm text-success">🏆</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">94%</h3>
+                            <p class="text-sm text-muted-foreground">AI Accuracy</p>
+                            <div class="w-full bg-muted rounded-full h-2">
+                                <div class="bg-info h-2 rounded-full" style="width: 94%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Success Celebration Corner -->
+                <div class="success-celebration bg-card border border-border rounded-lg p-6 stagger-animation stagger-delay-3">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-success rounded-full flex items-center justify-center">
+                            <i data-lucide="trophy" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <h2 class="text-lg font-semibold">Success Celebration Corner</h2>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3 p-3 bg-success/10 rounded-lg">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-success"></i>
+                            <span class="text-sm"><strong>MedTech Inc just converted - $28,500 revenue!</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-primary/10 rounded-lg">
+                            <i data-lucide="brain" class="w-5 h-5 text-primary"></i>
+                            <span class="text-sm"><strong>AI prediction accuracy: 94% confirmed!</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-warning/10 rounded-lg">
+                            <i data-lucide="zap" class="w-5 h-5 text-warning"></i>
+                            <span class="text-sm"><strong>3 campaigns accelerated using AI recommendations</strong></span>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-info/10 rounded-lg">
+                            <i data-lucide="trending-up" class="w-5 h-5 text-info"></i>
+                            <span class="text-sm"><strong>Revenue up 23% from pattern recognition insights</strong></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions Panel -->
+                <div class="bg-card border border-border rounded-lg p-6 stagger-animation stagger-delay-4">
+                    <h2 class="text-lg font-semibold mb-4">Quick Actions Panel</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <button class="flex flex-col items-center space-y-2 p-4 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            <span class="text-sm">New Campaign</span>
+                        </button>
+                        <button class="flex flex-col items-center space-y-2 p-4 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                            <span class="text-sm">Revenue Report</span>
+                        </button>
+                        <button class="flex flex-col items-center space-y-2 p-4 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="brain" class="w-5 h-5"></i>
+                            <span class="text-sm">AI Analysis</span>
+                        </button>
+                        <button class="flex flex-col items-center space-y-2 p-4 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
+                            <span class="text-sm">Schedule</span>
+                        </button>
+                        <button class="flex flex-col items-center space-y-2 p-4 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                            <span class="text-sm">Bulk Updates</span>
+                        </button>
+                        <button class="flex flex-col items-center space-y-2 p-4 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            <span class="text-sm">Refresh All</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Command Palette -->
+    <div id="command-palette" class="command-palette-hidden fixed inset-0 z-50 flex items-start justify-center pt-20">
+        <div class="command-palette w-full max-w-2xl mx-4 bg-card border border-border rounded-lg shadow-2xl">
+            <div class="p-4 border-b border-border">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="h-4 w-4 text-muted-foreground"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        placeholder="Type to search campaigns, actions, or ask AI..." 
+                        class="w-full pl-10 pr-4 py-3 bg-input border border-border rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                        autofocus
+                    >
+                </div>
+            </div>
+            
+            <div class="p-4 space-y-4">
+                <div>
+                    <h3 class="text-sm font-medium text-muted-foreground mb-2">AI Suggestions</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-3 p-3 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="unlock" class="w-4 h-4 text-primary"></i>
+                            <span>Unlock Phase 4 for TechStartup Campaign</span>
+                            <span class="ml-auto text-xs text-success">94% confidence</span>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="mail" class="w-4 h-4 text-warning"></i>
+                            <span>Send Follow-up Email to FinanceCorp</span>
+                            <span class="ml-auto text-xs text-warning">27% confidence</span>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="brain" class="w-4 h-4 text-info"></i>
+                            <span>Run Pattern Analysis on Recent Success</span>
+                            <span class="ml-auto text-xs text-info">89% confidence</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-sm font-medium text-muted-foreground mb-2">Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span class="text-sm">Create New Campaign</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            <span class="text-sm">Schedule Client Call</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            <span class="text-sm">Generate Revenue Report</span>
+                        </div>
+                        <div class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg cursor-pointer">
+                            <i data-lucide="brain" class="w-4 h-4"></i>
+                            <span class="text-sm">Run Pattern Analysis</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Sidebar Toggle -->
+    <button id="mobile-sidebar-toggle" class="md:hidden fixed top-4 left-4 z-30 p-2 bg-card border border-border rounded-lg">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const mobileToggle = document.getElementById('mobile-sidebar-toggle');
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('sidebar-collapsed');
+            sidebar.classList.toggle('sidebar-expanded');
+        }
+        
+        function toggleMobileSidebar() {
+            sidebar.classList.toggle('sidebar-expanded');
+            mobileOverlay.classList.toggle('hidden');
+        }
+        
+        // Command palette functionality
+        const commandPalette = document.getElementById('command-palette');
+        
+        function openCommandPalette() {
+            commandPalette.classList.remove('command-palette-hidden');
+            commandPalette.classList.add('command-palette-visible');
+        }
+        
+        function closeCommandPalette() {
+            commandPalette.classList.remove('command-palette-visible');
+            commandPalette.classList.add('command-palette-hidden');
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.metaKey && e.key === 'k') {
+                e.preventDefault();
+                openCommandPalette();
+            }
+            if (e.key === 'Escape') {
+                closeCommandPalette();
+            }
+        });
+        
+        // Mobile sidebar toggle
+        mobileToggle.addEventListener('click', toggleMobileSidebar);
+        mobileOverlay.addEventListener('click', toggleMobileSidebar);
+        
+        // Close command palette when clicking outside
+        commandPalette.addEventListener('click', (e) => {
+            if (e.target === commandPalette) {
+                closeCommandPalette();
+            }
+        });
+        
+        // Add stagger animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const staggerElements = document.querySelectorAll('.stagger-animation');
+            staggerElements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            const liveIndicators = document.querySelectorAll('.pulse-animation');
+            liveIndicators.forEach(indicator => {
+                indicator.style.animation = 'none';
+                setTimeout(() => {
+                    indicator.style.animation = 'pulse 2s infinite';
+                }, 10);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

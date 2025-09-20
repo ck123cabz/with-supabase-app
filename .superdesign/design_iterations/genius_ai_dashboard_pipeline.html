@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Revenue Intelligence - Candidate Pipeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: oklch(0.0900 0 0);
+            --foreground: oklch(0.9800 0 0);
+            --card: oklch(0.1200 0 0);
+            --card-foreground: oklch(0.9800 0 0);
+            --primary: oklch(0.65 0.25 280);
+            --primary-foreground: oklch(1.0000 0 0);
+            --secondary: oklch(0.2000 0 0);
+            --secondary-foreground: oklch(0.9800 0 0);
+            --muted: oklch(0.1800 0 0);
+            --muted-foreground: oklch(0.6500 0 0);
+            --accent: oklch(0.2200 0 0);
+            --accent-foreground: oklch(0.9800 0 0);
+            --destructive: oklch(0.60 0.25 15);
+            --destructive-foreground: oklch(1.0000 0 0);
+            --border: oklch(0.2500 0 0);
+            --input: oklch(0.2500 0 0);
+            --ring: oklch(0.65 0.25 280);
+            --success: oklch(0.70 0.20 160);
+            --warning: oklch(0.60 0.25 45);
+            --info: oklch(0.65 0.25 200);
+            --sidebar: oklch(0.1000 0 0);
+            --sidebar-foreground: oklch(0.9800 0 0);
+            --sidebar-border: oklch(0.2200 0 0);
+            --sidebar-accent: oklch(0.2200 0 0);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: oklch(var(--background)) !important;
+            color: oklch(var(--foreground)) !important;
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+        }
+
+        .candidate-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.3);
+            border-color: oklch(var(--primary));
+        }
+
+        .candidate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, oklch(var(--primary)), oklch(var(--info)));
+        }
+
+        .candidate-card.hot-prospect::before {
+            background: oklch(var(--success));
+            animation: pulse 2s infinite;
+        }
+
+        .candidate-card.cooling-down::before {
+            background: oklch(var(--warning));
+        }
+
+        .candidate-card.cold::before {
+            background: oklch(var(--muted));
+        }
+
+        .pipeline-column {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            min-height: 600px;
+        }
+
+        .pipeline-column-header {
+            position: sticky;
+            top: 0;
+            background: oklch(var(--card));
+            border-bottom: 1px solid oklch(var(--border));
+            border-radius: 0.75rem 0.75rem 0 0;
+            z-index: 10;
+        }
+
+        .candidate-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: oklch(var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: oklch(var(--primary-foreground));
+            font-size: 14px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: oklch(var(--accent));
+            color: oklch(var(--accent-foreground));
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .priority-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .priority-high {
+            background: oklch(var(--destructive));
+            box-shadow: 0 0 0 2px oklch(var(--destructive) / 0.3);
+        }
+
+        .priority-medium {
+            background: oklch(var(--warning));
+        }
+
+        .priority-low {
+            background: oklch(var(--success));
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-gradient-primary {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .drag-handle {
+            cursor: grab;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .candidate-card:hover .drag-handle {
+            opacity: 1;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .pipeline-stats {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.5rem;
+            padding: 1rem;
+            transition: all 0.2s ease-out;
+        }
+
+        .pipeline-stats:hover {
+            background: oklch(var(--accent));
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-expanded {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 50;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar-transition sidebar-expanded flex flex-col" style="background: oklch(var(--sidebar)); border-right: 1px solid oklch(var(--sidebar-border));">
+            <div class="p-6 border-b" style="border-color: oklch(var(--sidebar-border));">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 ai-gradient-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="sidebar-text">
+                        <h1 class="text-lg font-bold" style="color: oklch(var(--sidebar-foreground));">GENIUS</h1>
+                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Pipeline Command</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Pipeline Views</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors sidebar-text" style="background: oklch(var(--sidebar-accent)); color: oklch(var(--primary));">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>Kanban Board</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="list" class="w-4 h-4"></i>
+                        <span>List View</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Timeline View</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Filters</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <div class="priority-indicator priority-high"></div>
+                        <span>Hot Prospects</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">12</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <div class="priority-indicator priority-medium"></div>
+                        <span>Warm Leads</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">28</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <div class="priority-indicator priority-low"></div>
+                        <span>Nurturing</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">45</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Quick Actions</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Add Candidate</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Bulk Email</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export Pipeline</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="p-6" style="background: oklch(var(--card)); border-bottom: 1px solid oklch(var(--border));">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">Candidate Pipeline</h1>
+                        <p class="mt-1" style="color: oklch(var(--muted-foreground));">Track and optimize your recruitment pipeline with AI insights</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="pipeline-stats">
+                            <div class="text-lg font-bold">247</div>
+                            <div class="text-xs" style="color: oklch(var(--muted-foreground));">Active Candidates</div>
+                        </div>
+                        <div class="pipeline-stats">
+                            <div class="text-lg font-bold" style="color: oklch(var(--success));">89%</div>
+                            <div class="text-xs" style="color: oklch(var(--muted-foreground));">Conversion Rate</div>
+                        </div>
+                        <button class="flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Add Candidate</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Pipeline Kanban Board -->
+            <main class="flex-1 overflow-x-auto overflow-y-hidden p-6">
+                <div class="flex space-x-6" style="min-width: 1200px;">
+                    <!-- Column 1: New Leads -->
+                    <div class="flex-1 min-w-80">
+                        <div class="pipeline-column">
+                            <div class="pipeline-column-header p-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">New Leads</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded-full" style="background: oklch(var(--muted)); color: oklch(var(--foreground));">23</span>
+                                        <button class="p-1 hover:bg-opacity-10 rounded">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-4 max-h-full overflow-y-auto">
+                                <!-- Candidate Card -->
+                                <div class="candidate-card p-4">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="candidate-avatar">AS</div>
+                                            <div>
+                                                <h4 class="font-medium">Alex Smith</h4>
+                                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">Senior React Developer</p>
+                                            </div>
+                                        </div>
+                                        <div class="drag-handle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4" style="color: oklch(var(--muted-foreground));"></i>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 mb-3">
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="skill-tag">React</span>
+                                            <span class="skill-tag">TypeScript</span>
+                                            <span class="skill-tag">Node.js</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span style="color: oklch(var(--muted-foreground));">AI Match</span>
+                                            <span class="font-medium" style="color: oklch(var(--success));">94%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span style="color: oklch(var(--muted-foreground));">Added 2 hours ago</span>
+                                        <div class="priority-indicator priority-high"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="candidate-card p-4">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="candidate-avatar" style="background: oklch(var(--info));">MJ</div>
+                                            <div>
+                                                <h4 class="font-medium">Maria Johnson</h4>
+                                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">UX Designer</p>
+                                            </div>
+                                        </div>
+                                        <div class="drag-handle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4" style="color: oklch(var(--muted-foreground));"></i>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 mb-3">
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="skill-tag">Figma</span>
+                                            <span class="skill-tag">Design Systems</span>
+                                            <span class="skill-tag">Prototyping</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span style="color: oklch(var(--muted-foreground));">AI Match</span>
+                                            <span class="font-medium" style="color: oklch(var(--warning));">78%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span style="color: oklch(var(--muted-foreground));">Added 5 hours ago</span>
+                                        <div class="priority-indicator priority-medium"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2: Qualified -->
+                    <div class="flex-1 min-w-80">
+                        <div class="pipeline-column">
+                            <div class="pipeline-column-header p-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">Qualified</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded-full" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">18</span>
+                                        <button class="p-1 hover:bg-opacity-10 rounded">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-4 max-h-full overflow-y-auto">
+                                <div class="candidate-card hot-prospect p-4">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="candidate-avatar" style="background: oklch(var(--success));">DB</div>
+                                            <div>
+                                                <h4 class="font-medium">David Brown</h4>
+                                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">Full Stack Engineer</p>
+                                            </div>
+                                        </div>
+                                        <div class="drag-handle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4" style="color: oklch(var(--muted-foreground));"></i>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 mb-3">
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="skill-tag">Python</span>
+                                            <span class="skill-tag">Django</span>
+                                            <span class="skill-tag">PostgreSQL</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span style="color: oklch(var(--muted-foreground));">AI Match</span>
+                                            <span class="font-medium" style="color: oklch(var(--success));">96%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span style="color: oklch(var(--muted-foreground));">Screened 1 day ago</span>
+                                        <div class="priority-indicator priority-high"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="candidate-card p-4">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="candidate-avatar" style="background: oklch(var(--warning));">LW</div>
+                                            <div>
+                                                <h4 class="font-medium">Lisa Wang</h4>
+                                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">DevOps Engineer</p>
+                                            </div>
+                                        </div>
+                                        <div class="drag-handle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4" style="color: oklch(var(--muted-foreground));"></i>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 mb-3">
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="skill-tag">AWS</span>
+                                            <span class="skill-tag">Kubernetes</span>
+                                            <span class="skill-tag">Docker</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span style="color: oklch(var(--muted-foreground));">AI Match</span>
+                                            <span class="font-medium" style="color: oklch(var(--success));">91%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span style="color: oklch(var(--muted-foreground));">Screened 2 days ago</span>
+                                        <div class="priority-indicator priority-medium"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 3: Interview -->
+                    <div class="flex-1 min-w-80">
+                        <div class="pipeline-column">
+                            <div class="pipeline-column-header p-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">Interview</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded-full" style="background: oklch(var(--info)); color: oklch(var(--info-foreground));">12</span>
+                                        <button class="p-1 hover:bg-opacity-10 rounded">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-4 max-h-full overflow-y-auto">
+                                <div class="candidate-card p-4">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="candidate-avatar" style="background: oklch(var(--destructive));">TC</div>
+                                            <div>
+                                                <h4 class="font-medium">Tom Chen</h4>
+                                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">ML Engineer</p>
+                                            </div>
+                                        </div>
+                                        <div class="drag-handle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4" style="color: oklch(var(--muted-foreground));"></i>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 mb-3">
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="skill-tag">PyTorch</span>
+                                            <span class="skill-tag">TensorFlow</span>
+                                            <span class="skill-tag">MLOps</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span style="color: oklch(var(--muted-foreground));">Interview Score</span>
+                                            <span class="font-medium" style="color: oklch(var(--success));">8.5/10</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span style="color: oklch(var(--success));">Final round tomorrow</span>
+                                        <div class="priority-indicator priority-high"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 4: Offer -->
+                    <div class="flex-1 min-w-80">
+                        <div class="pipeline-column">
+                            <div class="pipeline-column-header p-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-semibold">Offer</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded-full" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">8</span>
+                                        <button class="p-1 hover:bg-opacity-10 rounded">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-4 max-h-full overflow-y-auto">
+                                <div class="candidate-card hot-prospect p-4">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="candidate-avatar" style="background: oklch(var(--success));">SK</div>
+                                            <div>
+                                                <h4 class="font-medium">Sarah Kim</h4>
+                                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">Product Designer</p>
+                                            </div>
+                                        </div>
+                                        <div class="drag-handle">
+                                            <i data-lucide="grip-vertical" class="w-4 h-4" style="color: oklch(var(--muted-foreground));"></i>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 mb-3">
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="skill-tag">Product Design</span>
+                                            <span class="skill-tag">User Research</span>
+                                            <span class="skill-tag">Figma</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span style="color: oklch(var(--muted-foreground));">Offer Status</span>
+                                            <span class="font-medium" style="color: oklch(var(--warning));">Pending</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span style="color: oklch(var(--warning));">Decision due in 2 days</span>
+                                        <div class="priority-indicator priority-high"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Add card animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.candidate-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.4s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+        
+        // Simple drag and drop placeholder
+        let draggedCard = null;
+        
+        document.querySelectorAll('.candidate-card').forEach(card => {
+            card.draggable = true;
+            
+            card.addEventListener('dragstart', (e) => {
+                draggedCard = card;
+                card.style.opacity = '0.5';
+            });
+            
+            card.addEventListener('dragend', (e) => {
+                card.style.opacity = '1';
+                draggedCard = null;
+            });
+        });
+        
+        document.querySelectorAll('.pipeline-column').forEach(column => {
+            column.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+            
+            column.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (draggedCard) {
+                    const cardContainer = column.querySelector('.space-y-4');
+                    if (cardContainer) {
+                        cardContainer.appendChild(draggedCard);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

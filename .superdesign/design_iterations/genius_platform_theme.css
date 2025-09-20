@@ -1,0 +1,331 @@
+:root {
+  /* JoinGenius Authentic Brand Colors - Professional Revenue Intelligence */
+  --genius-primary-red: #CC2E00; /* rgb(204, 46, 0) - Main brand red */
+  --genius-primary-orange: #FF5718; /* rgb(255, 87, 24) - Action orange */
+  --genius-brown-dark: #4C4243; /* rgb(76, 66, 67) - Professional brown */
+  --genius-text-dark: #333333; /* rgb(51, 51, 51) - Primary text */
+  --genius-accent-light: #DAC6BD; /* rgb(218, 198, 189) - Subtle accent */
+  --genius-background: #F5EDE9; /* rgb(245, 237, 233) - Warm background */
+  --genius-button-dark: #181516; /* rgb(24, 21, 22) - Dark buttons */
+  --genius-cream: #F9F5F3; /* rgb(249, 245, 243) - Light cream */
+  --genius-black: #1C1819; /* rgb(28, 24, 25) - Deep black */
+  --genius-white: #FFFFFF;
+  
+  /* AI Intelligence Colors */
+  --ai-success: #059669; /* High confidence AI recommendations */
+  --ai-warning: #D97706; /* Medium confidence patterns */
+  --ai-critical: #DC2626; /* Low confidence or critical alerts */
+  --ai-neural: #8B5CF6; /* Neural network indicators */
+  --ai-prediction: #06B6D4; /* Prediction confidence */
+  
+  /* Phase Status Colors */
+  --phase-active: #059669;
+  --phase-pending: #D97706;
+  --phase-complete: #4C4243;
+  --phase-critical: #CC2E00;
+  
+  /* Theme Variables */
+  --background: var(--genius-background);
+  --foreground: var(--genius-text-dark);
+  --card: var(--genius-white);
+  --card-foreground: var(--genius-text-dark);
+  --popover: var(--genius-white);
+  --popover-foreground: var(--genius-text-dark);
+  --primary: var(--genius-primary-red);
+  --primary-foreground: var(--genius-white);
+  --secondary: var(--genius-brown-dark);
+  --secondary-foreground: var(--genius-white);
+  --muted: var(--genius-cream);
+  --muted-foreground: var(--genius-brown-dark);
+  --accent: var(--genius-accent-light);
+  --accent-foreground: var(--genius-text-dark);
+  --border: var(--genius-accent-light);
+  --input: var(--genius-cream);
+  --ring: var(--genius-primary-orange);
+  --success: var(--ai-success);
+  --success-foreground: var(--genius-white);
+  --warning: var(--ai-warning);
+  --warning-foreground: var(--genius-white);
+  --destructive: var(--ai-critical);
+  --destructive-foreground: var(--genius-white);
+  
+  /* Sidebar Variables */
+  --sidebar: var(--genius-white);
+  --sidebar-foreground: var(--genius-text-dark);
+  --sidebar-primary: var(--genius-primary-red);
+  --sidebar-primary-foreground: var(--genius-white);
+  --sidebar-accent: var(--genius-accent-light);
+  --sidebar-accent-foreground: var(--genius-text-dark);
+  --sidebar-border: var(--genius-accent-light);
+  --sidebar-ring: var(--genius-primary-orange);
+  
+  /* Typography - Professional Intelligence Platform */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Merriweather', Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Source Code Pro', monospace;
+  
+  /* Spacing & Layout */
+  --radius: 0.75rem; /* 12px - Modern rounded corners */
+  --radius-sm: 0.5rem; /* 8px */
+  --radius-md: 0.625rem; /* 10px */
+  --radius-lg: 1rem; /* 16px */
+  --radius-xl: 1.5rem; /* 24px */
+  
+  /* Shadows - Warm, Professional Depth */
+  --shadow-2xs: 0 1px 2px 0 rgba(204, 46, 0, 0.05);
+  --shadow-xs: 0 1px 3px 0 rgba(204, 46, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(204, 46, 0, 0.1), 0 1px 2px -1px rgba(204, 46, 0, 0.1);
+  --shadow: 0 4px 6px -1px rgba(204, 46, 0, 0.1), 0 2px 4px -2px rgba(204, 46, 0, 0.1);
+  --shadow-md: 0 8px 10px -2px rgba(204, 46, 0, 0.1), 0 4px 6px -4px rgba(204, 46, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(204, 46, 0, 0.1), 0 4px 6px -4px rgba(204, 46, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(204, 46, 0, 0.1), 0 8px 10px -6px rgba(204, 46, 0, 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgba(204, 46, 0, 0.25);
+  
+  /* AI Glow Effects */
+  --ai-glow: 0 0 20px rgba(139, 92, 246, 0.3);
+  --success-glow: 0 0 20px rgba(5, 150, 105, 0.3);
+  --warning-glow: 0 0 20px rgba(217, 119, 6, 0.3);
+  --critical-glow: 0 0 20px rgba(220, 38, 38, 0.3);
+  
+  /* Animation Variables */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  --bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  
+  /* Intelligence Platform Specific */
+  --pattern-recognition: linear-gradient(135deg, var(--ai-neural), var(--ai-prediction));
+  --success-gradient: linear-gradient(135deg, var(--ai-success), #10B981);
+  --warning-gradient: linear-gradient(135deg, var(--ai-warning), #F59E0B);
+  --critical-gradient: linear-gradient(135deg, var(--ai-critical), #EF4444);
+  
+  /* Phase Progress Colors */
+  --phase-1: #8B5CF6; /* Activation - Purple */
+  --phase-2: #06B6D4; /* Processing - Cyan */
+  --phase-3: #10B981; /* Review - Green */
+  --phase-4: #F59E0B; /* Direction - Amber */
+  --phase-5: var(--genius-primary-orange); /* Investment - Orange */
+  --phase-6: var(--genius-primary-red); /* Profiles - Red */
+  --phase-7: #8B5CF6; /* Interviews - Purple */
+  --phase-8: var(--ai-success); /* Completion - Success Green */
+}
+
+/* Global Styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans) !important;
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  line-height: 1.6 !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* Professional Intelligence Platform Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+  line-height: 1.3 !important;
+}
+
+h1 { font-size: 2.5rem !important; font-weight: 700 !important; }
+h2 { font-size: 2rem !important; }
+h3 { font-size: 1.5rem !important; }
+h4 { font-size: 1.25rem !important; }
+h5 { font-size: 1.125rem !important; }
+h6 { font-size: 1rem !important; }
+
+/* Enhanced Focus States */
+*:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Professional Card Styles */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* AI Intelligence Components */
+.ai-insight {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(6, 182, 212, 0.05));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-insight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--pattern-recognition);
+}
+
+/* Phase Progress Indicators */
+.phase-indicator {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all var(--transition-normal);
+  position: relative;
+}
+
+.phase-indicator.active {
+  background: var(--ai-success);
+  color: var(--genius-white);
+  box-shadow: var(--success-glow);
+}
+
+.phase-indicator.pending {
+  background: var(--genius-cream);
+  color: var(--genius-brown-dark);
+  border: 2px solid var(--border);
+}
+
+.phase-indicator.current {
+  background: var(--genius-primary-orange);
+  color: var(--genius-white);
+  animation: pulse 2s infinite;
+}
+
+/* Status Indicators */
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.status-active { background: var(--ai-success); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2); }
+.status-warning { background: var(--ai-warning); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2); }
+.status-critical { background: var(--ai-critical); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); }
+
+/* Genius Brand Buttons */
+.btn-genius-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 24px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.btn-genius-primary:hover {
+  background: var(--genius-primary-orange);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-genius-secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 24px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.btn-genius-secondary:hover {
+  background: var(--genius-black);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* AI Confidence Indicators */
+.ai-confidence-high {
+  background: var(--success-gradient);
+  color: white;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ai-confidence-medium {
+  background: var(--warning-gradient);
+  color: white;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ai-confidence-low {
+  background: var(--critical-gradient);
+  color: white;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Responsive Design Variables */
+@media (max-width: 768px) {
+  :root {
+    --radius: 0.5rem;
+    --shadow: var(--shadow-sm);
+  }
+  
+  h1 { font-size: 2rem !important; }
+  h2 { font-size: 1.75rem !important; }
+  h3 { font-size: 1.375rem !important; }
+}
+
+/* Animation Keyframes */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bounceIn {
+  0% { opacity: 0; transform: scale(0.3); }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Utility Classes */
+.fade-in { animation: fadeIn 0.3s var(--transition-normal); }
+.slide-in-left { animation: slideInLeft 0.4s var(--transition-normal); }
+.bounce-in { animation: bounceIn 0.6s var(--bounce); }
+.pulse-animation { animation: pulse 2s infinite; }

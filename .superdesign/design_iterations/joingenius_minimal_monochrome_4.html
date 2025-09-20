@@ -1,0 +1,3792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoinGenius - Intelligence Platform (Minimal Monochrome)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Minimal Monochrome Theme - Inspired by Apple, Muji, and minimalist design */
+            --genius-mono-bg: #FCFCFC;             /* Almost white background */
+            --genius-mono-card: #FFFFFF;           /* Pure white cards */
+            --genius-mono-elevated: #F9F9F9;       /* Subtle elevated surfaces */
+            --genius-mono-border: #E8E8E8;         /* Ultra-subtle borders */
+            --genius-text-primary: #1A1A1A;        /* Near black text */
+            --genius-text-secondary: #4A4A4A;      /* Dark gray text */
+            --genius-text-muted: #8A8A8A;          /* Medium gray text */
+            --genius-text-subtle: #BFBFBF;         /* Light gray text */
+            
+            /* Minimal accent colors - very subtle */
+            --genius-accent-charcoal: #2D2D2D;     /* Primary charcoal */
+            --genius-accent-slate: #64748B;        /* Subtle blue-gray */
+            --genius-accent-sage: #6B7280;         /* Muted green-gray */
+            --genius-accent-warm: #78716C;         /* Warm gray */
+            --genius-accent-cool: #6B7280;         /* Cool gray */
+            --genius-accent-neutral: #737373;      /* Pure neutral */
+            
+            /* Theme Variables mapped to monochrome palette */
+            --background: var(--genius-mono-bg);
+            --foreground: var(--genius-text-primary);
+            --card: var(--genius-mono-card);
+            --card-foreground: var(--genius-text-primary);
+            --primary: var(--genius-accent-charcoal);
+            --primary-foreground: white;
+            --secondary: var(--genius-mono-elevated);
+            --secondary-foreground: var(--genius-text-primary);
+            --muted: var(--genius-mono-elevated);
+            --muted-foreground: var(--genius-text-muted);
+            --accent: var(--genius-mono-elevated);
+            --accent-foreground: var(--genius-text-primary);
+            --border: var(--genius-mono-border);
+            --success: var(--genius-accent-sage);
+            --success-foreground: white;
+            --warning: var(--genius-accent-warm);
+            --warning-foreground: white;
+            --destructive: var(--genius-text-secondary);
+            --destructive-foreground: white;
+            
+            /* Campaign Status Colors - Subtle but distinct */
+            --status-active: oklch(0.6500 0.1500 142);
+            --status-active-bg: oklch(0.9800 0.0300 142);
+            --status-warning: oklch(0.6800 0.1800 85);
+            --status-warning-bg: oklch(0.9800 0.0400 85);
+            --status-critical: oklch(0.6200 0.1600 25);
+            --status-critical-bg: oklch(0.9800 0.0350 25);
+            --status-completed: oklch(0.5800 0.0800 260);
+            --status-completed-bg: oklch(0.9800 0.0200 260);
+            --status-paused: oklch(0.6000 0.0500 0);
+            --status-paused-bg: oklch(0.9600 0.0100 0);
+            
+            /* Campaign Progress Colors */
+            --progress-bg: oklch(0.9400 0 0);
+            --progress-fill: oklch(0.3500 0 0);
+            --progress-critical: var(--status-critical);
+            --progress-warning: var(--status-warning);
+            --progress-success: var(--status-active);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: var(--background) !important;
+            color: var(--foreground) !important;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+        }
+
+        .genius-logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-item {
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: all 0.15s ease-out;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .nav-item:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            font-weight: 500;
+        }
+
+        .view-container {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .view-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common Card Styles */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease-out;
+        }
+
+        .card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease-out;
+            position: relative;
+        }
+
+        .metric-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .metric-card.success::before {
+            background: var(--success);
+        }
+
+        .metric-card.warning::before {
+            background: var(--warning);
+        }
+
+        .metric-card.secondary::before {
+            background: var(--genius-accent-slate);
+        }
+
+        /* Campaign Cards */
+        .campaign-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease-out;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .campaign-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .campaign-card.status-warning::before {
+            background: var(--warning);
+        }
+
+        .campaign-card.status-critical::before {
+            background: var(--destructive);
+        }
+
+        .campaign-card.status-success::before {
+            background: var(--success);
+        }
+
+        .campaign-card.status-completed::before {
+            background: var(--genius-accent-slate);
+        }
+
+        .campaign-card.status-paused::before {
+            background: var(--muted-foreground);
+        }
+
+        /* Pipeline Cards */
+        .candidate-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .candidate-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .pipeline-column {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-height: 500px;
+        }
+
+        /* AI Components */
+        .ai-insight-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.15s ease-out;
+            position: relative;
+        }
+
+        .ai-insight-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .ai-insight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--primary);
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: var(--success);
+        }
+
+        .status-warning {
+            background: var(--warning);
+        }
+
+        .status-critical {
+            background: var(--destructive);
+        }
+
+        .status-completed {
+            background: var(--genius-accent-slate);
+        }
+
+        .status-paused {
+            background: var(--muted-foreground);
+        }
+
+        .status-text-success {
+            color: var(--success);
+        }
+
+        .status-text-warning {
+            color: var(--warning);
+        }
+
+        .status-text-critical {
+            color: var(--destructive);
+        }
+
+        .status-text-completed {
+            color: var(--genius-accent-slate);
+        }
+
+        .status-text-paused {
+            color: var(--muted-foreground);
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            margin: 12px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 3px;
+            transition: width 800ms ease-out;
+        }
+
+        .progress-fill.success {
+            background: var(--success);
+        }
+
+        .progress-fill.warning {
+            background: var(--warning);
+        }
+
+        .progress-fill.critical {
+            background: var(--destructive);
+        }
+
+        /* Buttons - Minimal style */
+        .btn-primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--genius-text-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--secondary-foreground);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--genius-mono-elevated);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 19px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .view-toggle-group {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            overflow: hidden;
+        }
+
+        .view-toggle-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+        }
+
+        .view-toggle-button + .view-toggle-button {
+            border-left: 1px solid var(--border);
+        }
+
+        .view-toggle-button:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .view-toggle-button.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .campaign-card-body {
+            flex: 1 1 auto;
+        }
+
+        .campaign-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .campaign-card-actions .btn-primary,
+        .campaign-card-actions .btn-secondary {
+            flex: 1 1 auto;
+        }
+
+        .campaigns-grid.list-view {
+            grid-template-columns: 1fr !important;
+        }
+
+        @media (min-width: 1024px) {
+            .campaigns-grid.list-view .campaign-card {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 24px;
+            }
+
+            .campaigns-grid.list-view .campaign-card-body {
+                padding-right: 1.5rem;
+            }
+
+            .campaigns-grid.list-view .campaign-card-actions {
+                margin-top: 0;
+                flex-direction: column;
+                width: 220px;
+            }
+
+            .campaigns-grid.list-view .campaign-card-actions .btn-primary,
+            .campaigns-grid.list-view .campaign-card-actions .btn-secondary {
+                width: 100%;
+            }
+        }
+
+        /* Avatars and Icons */
+        .candidate-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 500;
+            font-size: 11px;
+        }
+
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-icon.charcoal {
+            background: rgba(45, 45, 45, 0.08);
+            color: var(--primary);
+        }
+
+        .metric-icon.sage {
+            background: rgba(107, 114, 128, 0.08);
+            color: var(--success);
+        }
+
+        .metric-icon.warm {
+            background: rgba(120, 113, 108, 0.08);
+            color: var(--warning);
+        }
+
+        .metric-icon.slate {
+            background: rgba(100, 116, 139, 0.08);
+            color: var(--genius-accent-slate);
+        }
+
+        /* Performance Gauges */
+        .performance-gauge {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 6;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-in-out;
+        }
+
+        .gauge-success {
+            stroke: var(--success);
+        }
+
+        .gauge-warning {
+            stroke: var(--warning);
+        }
+
+        .gauge-critical {
+            stroke: var(--destructive);
+        }
+
+        /* Animations - Minimal */
+        .pulse-animation {
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .subtle-shadow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--muted);
+            color: var(--muted-foreground);
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* View-specific styles */
+        .metric-value {
+            font-size: 2.25rem;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--foreground);
+        }
+
+        .ai-confidence-high {
+            background: var(--success);
+        }
+
+        .ai-confidence-medium {
+            background: var(--warning);
+        }
+
+        .ai-confidence-low {
+            background: var(--destructive);
+        }
+
+        /* Minimal specific header styling */
+        .genius-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Minimal specific main content area */
+        .genius-content {
+            background: var(--background);
+        }
+
+        /* Special minimal effects */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .minimal-glow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--genius-accent-slate));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Typography refinements */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .text-sm {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .text-xs {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        /* Spacing refinements */
+        .space-y-1 > * + * {
+            margin-top: 0.25rem;
+        }
+
+        .space-y-2 > * + * {
+            margin-top: 0.5rem;
+        }
+
+        .space-y-3 > * + * {
+            margin-top: 0.75rem;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+
+        .space-y-6 > * + * {
+            margin-top: 1.5rem;
+        }
+
+        /* Minimal hover states */
+        .hover-lift:hover {
+            transform: translateY(-1px);
+        }
+
+        .hover-fade:hover {
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 24px 24px 16px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px 24px 24px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--foreground);
+            transition: all 0.15s ease-out;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(45, 45, 45, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--foreground);
+            transition: all 0.15s ease-out;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(45, 45, 45, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--foreground);
+            resize: vertical;
+            min-height: 80px;
+            transition: all 0.15s ease-out;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(45, 45, 45, 0.1);
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.15s ease-out;
+        }
+
+        .btn-close:hover {
+            color: var(--foreground);
+            background: var(--muted);
+        }
+
+        .settings-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .settings-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--foreground);
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .settings-item-info {
+            flex: 1;
+        }
+
+        .settings-item-title {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .settings-item-description {
+            font-size: 13px;
+            color: var(--muted-foreground);
+            margin-top: 2px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--muted);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease-out;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.15s ease-out;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        .notification-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        /* Quick Actions Styles */
+        .quick-actions-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 900;
+        }
+
+        .fab-main {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 45, 45, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease-out;
+            position: relative;
+        }
+
+        .fab-main:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(45, 45, 45, 0.3);
+        }
+
+        .fab-main.active {
+            transform: rotate(45deg);
+        }
+
+        .fab-menu {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease-out;
+        }
+
+        .fab-menu.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .fab-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.2s ease-out;
+        }
+
+        .fab-menu.active .fab-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fab-menu.active .fab-item:nth-child(1) { transition-delay: 0.1s; }
+        .fab-menu.active .fab-item:nth-child(2) { transition-delay: 0.15s; }
+        .fab-menu.active .fab-item:nth-child(3) { transition-delay: 0.2s; }
+        .fab-menu.active .fab-item:nth-child(4) { transition-delay: 0.25s; }
+        .fab-menu.active .fab-item:nth-child(5) { transition-delay: 0.3s; }
+
+        .fab-button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--foreground);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease-out;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .fab-button:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .fab-label {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            color: var(--foreground);
+        }
+
+        /* Quick Actions Panel */
+        .quick-actions-panel {
+            position: fixed;
+            top: 50%;
+            right: -400px;
+            transform: translateY(-50%);
+            width: 350px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            z-index: 800;
+            transition: right 0.3s ease-out;
+        }
+
+        .quick-actions-panel.active {
+            right: 24px;
+        }
+
+        .quick-actions-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: between;
+        }
+
+        .quick-actions-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .quick-action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            margin-bottom: 8px;
+        }
+
+        .quick-action-item:hover {
+            background: var(--muted);
+        }
+
+        .quick-action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--muted);
+            color: var(--foreground);
+        }
+
+        .quick-action-content {
+            flex: 1;
+        }
+
+        .quick-action-title {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .quick-action-description {
+            font-size: 12px;
+            color: var(--muted-foreground);
+            margin-top: 2px;
+        }
+
+        .quick-action-shortcut {
+            font-size: 11px;
+            color: var(--muted-foreground);
+            background: var(--muted);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Command Palette */
+        .command-palette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 15vh;
+            z-index: 1100;
+        }
+
+        .command-palette.active {
+            display: flex;
+        }
+
+        .command-palette-content {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        .command-search {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            font-size: 16px;
+            background: transparent;
+            color: var(--foreground);
+            outline: none;
+        }
+
+        .command-search::placeholder {
+            color: var(--muted-foreground);
+        }
+
+        .command-results {
+            max-height: 400px;
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .command-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+        }
+
+        .command-item:hover,
+        .command-item.selected {
+            background: var(--muted);
+        }
+
+        .command-item-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--muted-foreground);
+        }
+
+        .command-item-content {
+            flex: 1;
+        }
+
+        .command-item-title {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .command-item-subtitle {
+            font-size: 12px;
+            color: var(--muted-foreground);
+        }
+
+        .command-item-shortcut {
+            font-size: 11px;
+            color: var(--muted-foreground);
+            background: var(--muted);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Recent Actions */
+        .recent-actions {
+            margin-top: 20px;
+        }
+
+        .recent-actions-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .recent-action-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            margin-bottom: 4px;
+        }
+
+        .recent-action-item:hover {
+            background: var(--muted);
+        }
+
+        .recent-action-time {
+            font-size: 10px;
+            color: var(--muted-foreground);
+            margin-left: auto;
+        }
+
+        /* Header Quick Actions Dropdown */
+        .header-quick-actions-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 280px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease-out;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .header-quick-actions-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .quick-actions-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quick-actions-section:last-child {
+            border-bottom: none;
+        }
+
+        .quick-actions-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .header-quick-action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            margin-bottom: 2px;
+        }
+
+        .header-quick-action-item:hover {
+            background: var(--muted);
+        }
+
+        .header-quick-action-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .header-quick-action-item span:first-of-type {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        .header-shortcut {
+            font-size: 10px;
+            color: var(--muted-foreground);
+            background: var(--muted);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .header-quick-action-item i {
+            color: var(--muted-foreground);
+            flex-shrink: 0;
+        }
+
+        /* Header button active state */
+        .btn-primary.active {
+            background: var(--genius-text-primary);
+        }
+
+        .btn-primary.active .chevron-down {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown arrow animation */
+        .chevron-down {
+            transition: transform 0.2s ease-out;
+        }
+
+        .chevron-down.rotated {
+            transform: rotate(180deg);
+        }
+
+        /* Enhanced Campaign Management Styles */
+        
+        /* Enhanced View Toggle */
+        .view-toggle {
+            display: flex;
+            background: var(--muted);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-toggle-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            background: transparent;
+            color: var(--muted-foreground);
+            border: none;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-toggle-btn.active,
+        .view-toggle-btn:hover {
+            background: var(--card);
+            color: var(--foreground);
+            box-shadow: 0 1px 2px oklch(0 0 0 / 0.1);
+        }
+
+        /* Enhanced Search Input */
+        .search-container {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-foreground);
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding: 10px 12px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 14px;
+            width: 250px;
+            transition: all 150ms ease-out;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--ring);
+            box-shadow: 0 0 0 2px var(--ring);
+        }
+
+        /* Enhanced Filter Controls */
+        .filter-controls {
+            padding: 20px 0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 13px;
+            cursor: pointer;
+            min-width: 120px;
+            transition: all 150ms ease-out;
+        }
+
+        .filter-dropdown:hover {
+            border-color: oklch(0.8500 0 0);
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: var(--ring);
+            box-shadow: 0 0 0 2px var(--ring);
+        }
+
+        /* Campaigns Container */
+        .campaigns-container {
+            padding: 32px;
+        }
+
+        /* Enhanced Campaigns Grid */
+        .campaigns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        /* Enhanced Campaign Card Headers */
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .campaign-title {
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--foreground);
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+
+        .campaign-subtitle {
+            font-size: 14px;
+            color: var(--muted-foreground);
+            font-weight: 500;
+        }
+
+        .campaign-phase {
+            font-size: 13px;
+            color: var(--muted-foreground);
+            font-weight: 500;
+            text-align: right;
+            margin-bottom: 12px;
+        }
+
+        /* Enhanced Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.active {
+            background: var(--status-active-bg, oklch(0.9800 0.0300 142));
+            color: var(--status-active, oklch(0.6500 0.1500 142));
+        }
+
+        .status-badge.warning {
+            background: var(--status-warning-bg, oklch(0.9800 0.0400 85));
+            color: var(--status-warning, oklch(0.6800 0.1800 85));
+        }
+
+        .status-badge.critical {
+            background: var(--status-critical-bg, oklch(0.9800 0.0350 25));
+            color: var(--status-critical, oklch(0.6200 0.1600 25));
+        }
+
+        .status-badge.completed {
+            background: var(--status-completed-bg, oklch(0.9800 0.0200 260));
+            color: var(--status-completed, oklch(0.5800 0.0800 260));
+        }
+
+        /* Enhanced Progress Container */
+        .progress-container {
+            margin: 12px 0;
+        }
+
+        /* Enhanced Campaign Metrics */
+        .campaign-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .metric-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted-foreground);
+        }
+
+        .metric-icon {
+            width: 14px !important;
+            height: 14px !important;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: var(--foreground);
+            font-size: 16px;
+        }
+
+        /* Enhanced Campaign Actions */
+        .campaign-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid oklch(0.9500 0 0);
+        }
+
+        .btn-campaign {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--foreground);
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-campaign:hover {
+            background: var(--hover-bg, oklch(0.9850 0 0));
+            border-color: oklch(0.8500 0 0);
+            transform: translateY(-1px);
+        }
+
+        .btn-campaign.primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .btn-campaign.primary:hover {
+            background: oklch(0.1500 0 0);
+        }
+
+        /* Enhanced Status-based Campaign Card Styles */
+        .campaign-card.status-active::before {
+            background: var(--status-active, oklch(0.6500 0.1500 142));
+        }
+        .campaign-card.status-active {
+            background: var(--status-active-bg, oklch(0.9800 0.0300 142));
+        }
+
+        .campaign-card.status-warning::before {
+            background: var(--status-warning, oklch(0.6800 0.1800 85));
+        }
+        .campaign-card.status-warning {
+            background: var(--status-warning-bg, oklch(0.9800 0.0400 85));
+        }
+
+        .campaign-card.status-critical::before {
+            background: var(--status-critical, oklch(0.6200 0.1600 25));
+        }
+        .campaign-card.status-critical {
+            background: var(--status-critical-bg, oklch(0.9800 0.0350 25));
+        }
+
+        .campaign-card.status-completed::before {
+            background: var(--status-completed, oklch(0.5800 0.0800 260));
+        }
+        .campaign-card.status-completed {
+            background: var(--status-completed-bg, oklch(0.9800 0.0200 260));
+        }
+
+        .campaign-card.status-paused::before {
+            background: var(--status-paused, oklch(0.6000 0.0500 0));
+        }
+        .campaign-card.status-paused {
+            background: var(--status-paused-bg, oklch(0.9600 0.0100 0));
+        }
+
+        /* Enhanced Progress Fill Colors */
+        .progress-fill.critical {
+            background: var(--progress-critical, var(--status-critical, oklch(0.6200 0.1600 25)));
+        }
+
+        .progress-fill.warning {
+            background: var(--progress-warning, var(--status-warning, oklch(0.6800 0.1800 85)));
+        }
+
+        .progress-fill.success {
+            background: var(--progress-success, var(--status-active, oklch(0.6500 0.1500 142)));
+        }
+
+        /* Enhanced Animations */
+        .fade-in {
+            animation: fadeIn 300ms ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 400ms ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 200ms ease-out;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        @keyframes scaleIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+        }
+
+        /* Status Pulse Animation for Critical Items */
+        .status-critical .status-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Responsive Design for Campaign Management */
+        @media (min-width: 1200px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .campaigns-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .campaign-card {
+                padding: 16px;
+            }
+            
+            .filter-controls {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar-expanded flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b" style="border-color: var(--border);">
+                <div class="flex items-center space-x-3">
+                    <div class="genius-logo minimal-glow">G</div>
+                    <div>
+                        <h1 class="text-lg font-semibold" style="color: var(--foreground);">JoinGenius</h1>
+                        <p class="text-xs" style="color: var(--muted-foreground);">Intelligence Platform</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- Main Views -->
+                <div class="space-y-1">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Intelligence Views</h3>
+                    
+                    <div class="nav-item active" onclick="switchView('ai-intelligence')">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span>AI Intelligence Center</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('performance')">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Performance Monitoring</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('pipeline')">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Candidate Pipeline</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('campaigns')">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Campaign Management</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('analytics')">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Analytics Dashboard</span>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Live Stats</h3>
+                    <div class="px-4 py-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Active Campaigns</span>
+                            <span class="text-sm font-medium" style="color: var(--foreground);">12</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">AI Accuracy</span>
+                            <span class="text-sm font-medium" style="color: var(--success);">96.8%</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Revenue MTD</span>
+                            <span class="text-sm font-medium" style="color: var(--primary);">$847K</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm" style="color: var(--muted-foreground);">Success Rate</span>
+                            <span class="text-sm font-medium" style="color: var(--success);">89%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="space-y-1 mt-8">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Quick Actions</h3>
+                    <div class="nav-item hover-lift" onclick="openNewCampaignModal()">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>New Campaign</span>
+                    </div>
+                    <div class="nav-item hover-lift" onclick="exportReport()">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export Report</span>
+                    </div>
+                    <div class="nav-item hover-lift" onclick="openSettingsModal()">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Settings</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Dynamic Header -->
+            <header id="main-header" class="genius-header p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 id="view-title" class="text-2xl font-semibold" style="color: var(--foreground);">AI Intelligence Center</h1>
+                        <p id="view-subtitle" class="mt-1 text-sm" style="color: var(--muted-foreground);">Advanced pattern recognition and predictive analytics</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center space-x-2 px-3 py-2 rounded-full glass-effect">
+                            <div class="w-2 h-2 rounded-full pulse-animation" style="background: var(--success);"></div>
+                            <span class="text-sm font-medium" style="color: var(--success);">Live Data</span>
+                        </div>
+                        <button class="btn-outline flex items-center space-x-2 hover-lift">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Refresh</span>
+                        </button>
+                        <div class="relative">
+                            <button id="headerQuickActionBtn" class="btn-primary flex items-center space-x-2 hover-lift" onclick="toggleHeaderQuickActions()">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                                <span>Quick Action</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3 ml-1 transition-transform duration-200" id="headerQuickActionChevron"></i>
+                            </button>
+                            
+                            <!-- Header Quick Actions Dropdown -->
+                            <div id="headerQuickActionsMenu" class="header-quick-actions-menu">
+                                <div class="quick-actions-section">
+                                    <div class="quick-actions-section-title">Navigation</div>
+                                    <div class="header-quick-action-item" onclick="switchView('ai-intelligence')">
+                                        <i data-lucide="brain" class="w-4 h-4"></i>
+                                        <span>AI Intelligence</span>
+                                        <span class="header-shortcut">Alt+1</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="switchView('performance')">
+                                        <i data-lucide="activity" class="w-4 h-4"></i>
+                                        <span>Performance</span>
+                                        <span class="header-shortcut">Alt+2</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="switchView('pipeline')">
+                                        <i data-lucide="users" class="w-4 h-4"></i>
+                                        <span>Pipeline</span>
+                                        <span class="header-shortcut">Alt+3</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="switchView('campaigns')">
+                                        <i data-lucide="target" class="w-4 h-4"></i>
+                                        <span>Campaigns</span>
+                                        <span class="header-shortcut">Alt+4</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="switchView('analytics')">
+                                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                        <span>Analytics</span>
+                                        <span class="header-shortcut">Alt+5</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="quick-actions-section">
+                                    <div class="quick-actions-section-title">Actions</div>
+                                    <div class="header-quick-action-item" onclick="openNewCampaignModal()">
+                                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                        <span>New Campaign</span>
+                                        <span class="header-shortcut">Ctrl+N</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="openCommandPalette()">
+                                        <i data-lucide="search" class="w-4 h-4"></i>
+                                        <span>Search</span>
+                                        <span class="header-shortcut">Ctrl+K</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="exportReport()">
+                                        <i data-lucide="download" class="w-4 h-4"></i>
+                                        <span>Export Report</span>
+                                        <span class="header-shortcut">Ctrl+E</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="openSettingsModal()">
+                                        <i data-lucide="settings" class="w-4 h-4"></i>
+                                        <span>Settings</span>
+                                        <span class="header-shortcut">Ctrl+,</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="quick-actions-section">
+                                    <div class="quick-actions-section-title">More Options</div>
+                                    <div class="header-quick-action-item" onclick="toggleQuickActionsPanel()">
+                                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                                        <span>Quick Actions Panel</span>
+                                    </div>
+                                    <div class="header-quick-action-item" onclick="toggleFabMenu()">
+                                        <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                                        <span>Floating Actions</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- View Content -->
+            <main class="flex-1 overflow-y-auto p-6 genius-content">
+                
+                <!-- AI Intelligence Center View -->
+                <div id="ai-intelligence" class="view-container active">
+                    <!-- AI Recommendation Engine -->
+                    <div class="ai-insight-card p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="brain" class="w-5 h-5" style="color: var(--primary);"></i>
+                                <h2 class="text-lg font-semibold">AI Recommendation Engine</h2>
+                            </div>
+                            <span class="text-sm px-3 py-1 rounded-full glass-effect font-medium" style="color: var(--success);">97.3% Accuracy</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-sm">High Confidence</h3>
+                                    <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white font-medium">94%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">TechStartup ready for Phase 4 progression with 3 strong candidates.</p>
+                                <button class="btn-primary w-full text-sm hover-lift">Execute Recommendation</button>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-sm">Medium Confidence</h3>
+                                    <span class="ai-confidence-medium text-xs px-2 py-1 rounded-full text-white font-medium">67%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">FinanceCorp shows mixed signals. Smart intervention may help.</p>
+                                <button class="btn-secondary w-full text-sm hover-lift">Review & Decide</button>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-sm">Learning Pattern</h3>
+                                    <span class="ai-confidence-low text-xs px-2 py-1 rounded-full text-white font-medium">23%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">New pattern in StartupXYZ data. Collecting more information.</p>
+                                <button class="btn-outline w-full text-sm hover-lift">Monitor Pattern</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pattern Detection -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Pattern Detection Matrix</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-2 h-2 rounded-full" style="background: var(--success);"></div>
+                                        <span class="text-sm font-medium">High Response Rate Pattern</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white font-medium" style="background: var(--success);">Strong</span>
+                                        <span class="text-sm font-medium">89%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-2 h-2 rounded-full pulse-animation" style="background: var(--warning);"></div>
+                                        <span class="text-sm font-medium">Weekend Conversion Drop</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white font-medium" style="background: var(--warning);">Emerging</span>
+                                        <span class="text-sm font-medium">34%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-2 h-2 rounded-full" style="background: var(--genius-accent-slate);"></div>
+                                        <span class="text-sm font-medium">Tech Stack Correlation</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white font-medium" style="background: var(--genius-accent-slate);">Confirmed</span>
+                                        <span class="text-sm font-medium">76%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Success Predictions</h3>
+                            <div class="space-y-4">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">TechStartup Inc</span>
+                                        <span class="text-sm font-medium" style="color: var(--success);">94%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill success" style="width: 94%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">High engagement signals detected</p>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">FinanceCorp</span>
+                                        <span class="text-sm font-medium" style="color: var(--warning);">67%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill warning" style="width: 67%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">Mixed signals, needs attention</p>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">StartupXYZ</span>
+                                        <span class="text-sm font-medium" style="color: var(--destructive);">23%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill critical" style="width: 23%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">Declining engagement pattern</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Monitoring View -->
+                <div id="performance" class="view-container">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="metric-card p-5 hover-lift">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon charcoal">
+                                    <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">+23.4%</div>
+                            </div>
+                            <div class="metric-value">$847K</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">Monthly Revenue</p>
+                        </div>
+                        
+                        <div class="metric-card success p-5 hover-lift">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon sage">
+                                    <i data-lucide="users" class="w-5 h-5"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">+12.8%</div>
+                            </div>
+                            <div class="metric-value">1,247</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">Active Candidates</p>
+                        </div>
+                        
+                        <div class="metric-card warning p-5 hover-lift">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon warm">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">-15.2%</div>
+                            </div>
+                            <div class="metric-value">4.2</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">Avg Days to Hire</p>
+                        </div>
+                        
+                        <div class="metric-card secondary p-5 hover-lift">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="metric-icon slate">
+                                    <i data-lucide="brain" class="w-5 h-5"></i>
+                                </div>
+                                <div style="color: var(--success);" class="text-sm font-medium">+0.3%</div>
+                            </div>
+                            <div class="metric-value">96.8%</div>
+                            <p class="text-sm mt-1" style="color: var(--muted-foreground);">AI Accuracy</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Performance Gauges -->
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold mb-6">System Performance</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="100" height="100" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" class="gauge-bg"></circle>
+                                        <circle cx="50" cy="50" r="40" class="gauge-fill gauge-success" 
+                                                stroke-dasharray="236 251" stroke-dashoffset="15"></circle>
+                                        <text x="50" y="46" class="text-lg font-semibold" text-anchor="middle" fill="#1A1A1A">94%</text>
+                                        <text x="50" y="60" class="text-xs" text-anchor="middle" fill="#8A8A8A">CPU</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: var(--muted-foreground);">CPU Performance</p>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="100" height="100" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" class="gauge-bg"></circle>
+                                        <circle cx="50" cy="50" r="40" class="gauge-fill gauge-warning" 
+                                                stroke-dasharray="196 251" stroke-dashoffset="55"></circle>
+                                        <text x="50" y="46" class="text-lg font-semibold" text-anchor="middle" fill="#1A1A1A">78%</text>
+                                        <text x="50" y="60" class="text-xs" text-anchor="middle" fill="#8A8A8A">Memory</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: var(--muted-foreground);">Memory Usage</p>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="performance-gauge">
+                                    <svg width="100" height="100" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" class="gauge-bg"></circle>
+                                        <circle cx="50" cy="50" r="40" class="gauge-fill gauge-success" 
+                                                stroke-dasharray="248 251" stroke-dashoffset="3"></circle>
+                                        <text x="50" y="46" class="text-lg font-semibold" text-anchor="middle" fill="#1A1A1A">99%</text>
+                                        <text x="50" y="60" class="text-xs" text-anchor="middle" fill="#8A8A8A">Uptime</text>
+                                    </svg>
+                                </div>
+                                <p class="text-sm mt-2" style="color: var(--muted-foreground);">System Uptime</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Candidate Pipeline View -->
+                <div id="pipeline" class="view-container">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <!-- New Leads Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium text-sm">New Leads</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: var(--muted); color: var(--muted-foreground);">23</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3 hover-lift">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs">AS</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Alex Smith</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">React Developer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">AI Match: 94%</div>
+                                </div>
+                                
+                                <div class="candidate-card p-3 hover-lift">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--genius-accent-slate);">MJ</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Maria Johnson</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">UX Designer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">AI Match: 78%</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Qualified Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium text-sm">Qualified</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: rgba(45, 45, 45, 0.1); color: var(--primary);">18</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3 hover-lift">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--success);">DB</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">David Brown</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">Full Stack</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">AI Match: 96%</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Interview Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium text-sm">Interview</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: rgba(107, 114, 128, 0.1); color: var(--genius-accent-sage);">12</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3 hover-lift">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--genius-accent-warm);">TC</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Tom Chen</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">ML Engineer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--muted-foreground);">Score: 8.5/10</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Offer Column -->
+                        <div class="pipeline-column">
+                            <div class="p-4 border-b" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium text-sm">Offer</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full" style="background: rgba(107, 114, 128, 0.1); color: var(--success);">8</span>
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="candidate-card p-3 hover-lift">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="candidate-avatar text-xs" style="background: var(--warning);">SK</div>
+                                        <div>
+                                            <h4 class="font-medium text-sm">Sarah Kim</h4>
+                                            <p class="text-xs" style="color: var(--muted-foreground);">Designer</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs" style="color: var(--warning);">Pending Decision</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Campaign Management View -->
+                <div id="campaigns" class="view-container">
+                    <!-- Enhanced Campaign Management Header -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <h2 class="text-2xl font-bold" style="color: var(--foreground);">Campaign Management</h2>
+                            <div class="view-toggle">
+                                <button class="view-toggle-btn active" onclick="setView('grid')">
+                                    <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                                </button>
+                                <button class="view-toggle-btn" onclick="setView('list')">
+                                    <i data-lucide="list" class="w-4 h-4"></i>
+                                </button>
+                                <button class="view-toggle-btn" onclick="setView('kanban')">
+                                    <i data-lucide="columns" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="header-actions">
+                            <div class="search-container">
+                                <i data-lucide="search" class="search-icon w-4 h-4"></i>
+                                <input type="text" class="search-input" placeholder="Search campaigns..." />
+                            </div>
+                            <button class="btn-primary" onclick="openNewCampaignModal()">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                New Campaign
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Filter Controls -->
+                    <div class="filter-controls">
+                        <select class="filter-dropdown" onchange="filterByStatus(this.value)">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="warning">Needs Attention</option>
+                            <option value="critical">Critical</option>
+                            <option value="completed">Completed</option>
+                            <option value="paused">Paused</option>
+                        </select>
+                        
+                        <select class="filter-dropdown" onchange="filterByPhase(this.value)">
+                            <option value="">All Phases</option>
+                            <option value="1">Phase 1 - Planning</option>
+                            <option value="2">Phase 2 - Sourcing</option>
+                            <option value="3">Phase 3 - Screening</option>
+                            <option value="4">Phase 4 - Interviews</option>
+                            <option value="5">Phase 5 - Offers</option>
+                        </select>
+                        
+                        <select class="filter-dropdown" onchange="filterByDate(this.value)">
+                            <option value="all">All Time</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="quarter">This Quarter</option>
+                        </select>
+                        
+                        <select class="filter-dropdown" onchange="sortCampaigns(this.value)">
+                            <option value="recent">Sort: Most Recent</option>
+                            <option value="deadline">Sort: By Deadline</option>
+                            <option value="progress">Sort: By Progress</option>
+                            <option value="status">Sort: By Status</option>
+                        </select>
+                    </div>
+
+                    <!-- Enhanced Campaigns Grid -->
+                    <div class="campaigns-container">
+                        <div class="campaigns-grid fade-in">
+                        <!-- Active Campaign Card -->
+                        <div class="campaign-card status-active slide-up" style="animation-delay: 0ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">TechCorp Solutions</div>
+                                    <div class="campaign-subtitle">Senior Software Developer</div>
+                                </div>
+                                <div class="status-badge active">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Active
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 3 of 5 - Screening</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">12</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">3</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">5</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-up" class="metric-icon"></i>
+                                    <span class="metric-value">87%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    Advance
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Warning Campaign Card -->
+                        <div class="campaign-card status-warning slide-up" style="animation-delay: 100ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">HealthCare Plus</div>
+                                    <div class="campaign-subtitle">Registered Nurse - ICU</div>
+                                </div>
+                                <div class="status-badge warning">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Attention
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill warning" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">8</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">2</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">12</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-down" class="metric-icon"></i>
+                                    <span class="metric-value">64%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                    Follow-up
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Critical Campaign Card -->
+                        <div class="campaign-card status-critical slide-up" style="animation-delay: 200ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">StartupXYZ</div>
+                                    <div class="campaign-subtitle">Chief Technology Officer</div>
+                                </div>
+                                <div class="status-badge critical">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Critical
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 4 of 5 - Interviews</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill critical" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">15</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">5</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="alert-triangle" class="metric-icon"></i>
+                                    <span class="metric-value">2</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-up" class="metric-icon"></i>
+                                    <span class="metric-value">92%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="zap" class="w-4 h-4"></i>
+                                    Urgent
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Completed Campaign Card -->
+                        <div class="campaign-card status-completed slide-up" style="animation-delay: 300ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">BigCorp Industries</div>
+                                    <div class="campaign-subtitle">Product Manager</div>
+                                </div>
+                                <div class="status-badge completed">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Completed
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 5 of 5 - Complete</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">22</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="check-circle" class="metric-icon"></i>
+                                    <span class="metric-value">8</span> offers made
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar-check" class="metric-icon"></i>
+                                    <span class="metric-value">3</span> hires
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="star" class="metric-icon"></i>
+                                    <span class="metric-value">95%</span> success rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign">
+                                    <i data-lucide="folder" class="w-4 h-4"></i>
+                                    Archive
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Additional Active Campaign -->
+                        <div class="campaign-card status-active slide-up" style="animation-delay: 400ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">FinTech Innovations</div>
+                                    <div class="campaign-subtitle">Senior Data Analyst</div>
+                                </div>
+                                <div class="status-badge active">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Active
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">6</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">1</span> interview
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">18</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-up" class="metric-icon"></i>
+                                    <span class="metric-value">78%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    Advance
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Paused Campaign -->
+                        <div class="campaign-card status-paused slide-up" style="animation-delay: 500ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">RetailChain Corp</div>
+                                    <div class="campaign-subtitle">Store Manager</div>
+                                </div>
+                                <div class="status-badge">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Paused
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 1 of 5 - Planning</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">2</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">0</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="pause" class="metric-icon"></i>
+                                    <span class="metric-value">On hold</span>
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">30</span> days left
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="play" class="w-4 h-4"></i>
+                                    Resume
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add More Campaign Placeholder -->
+                        <div class="campaign-card slide-up" style="animation-delay: 600ms; border: 2px dashed var(--border); background: var(--muted); display: flex; align-items: center; justify-content: center; min-height: 200px; cursor: pointer;" onclick="openNewCampaignModal()">
+                            <div class="text-center">
+                                <i data-lucide="plus-circle" class="w-8 h-8 mx-auto mb-2" style="color: var(--muted-foreground);"></i>
+                                <div style="color: var(--muted-foreground); font-weight: 500;">Add New Campaign</div>
+                                <div style="color: var(--muted-foreground); font-size: 12px; margin-top: 4px;">Click to create a new recruitment campaign</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                
+                <!-- Analytics Dashboard View -->
+                <div id="analytics" class="view-container">
+                    <!-- Revenue Chart -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Revenue Trend</h3>
+                                <div class="flex items-center space-x-2 text-sm" style="color: var(--muted-foreground);">
+                                    <div class="w-2 h-2 rounded-full" style="background: var(--primary);"></div>
+                                    <span>Monthly Revenue</span>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-semibold" style="color: var(--foreground);">89%</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Success Rate</p>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(107, 114, 128, 0.1);">
+                                        <i data-lucide="trending-up" class="w-6 h-6" style="color: var(--success);"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-semibold" style="color: var(--foreground);">4.2 days</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Avg. Time to Hire</p>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(100, 116, 139, 0.1);">
+                                        <i data-lucide="clock" class="w-6 h-6" style="color: var(--genius-accent-slate);"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-semibold" style="color: var(--foreground);">247</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Active Candidates</p>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(120, 113, 108, 0.1);">
+                                        <i data-lucide="users" class="w-6 h-6" style="color: var(--genius-accent-warm);"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </main>
+        </div>
+    </div>
+    
+    <!-- New Campaign Modal -->
+    <div id="newCampaignModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-semibold">Create New Campaign</h2>
+                    <button class="btn-close" onclick="closeModal('newCampaignModal')">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form id="newCampaignForm">
+                    <div class="form-group">
+                        <label class="form-label">Campaign Name</label>
+                        <input type="text" class="form-input" placeholder="Enter campaign name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Company</label>
+                        <input type="text" class="form-input" placeholder="Company name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Position</label>
+                        <input type="text" class="form-input" placeholder="Job position" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Campaign Type</label>
+                        <select class="form-select" required>
+                            <option value="">Select campaign type</option>
+                            <option value="direct-hire">Direct Hire</option>
+                            <option value="contract">Contract</option>
+                            <option value="contract-to-hire">Contract-to-Hire</option>
+                            <option value="executive-search">Executive Search</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Priority Level</label>
+                        <select class="form-select" required>
+                            <option value="">Select priority</option>
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Budget Range</label>
+                        <input type="text" class="form-input" placeholder="e.g., $80,000 - $120,000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Job Description</label>
+                        <textarea class="form-textarea" placeholder="Enter job description and requirements"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Key Skills</label>
+                        <input type="text" class="form-input" placeholder="e.g., React, Node.js, TypeScript">
+                        <div class="text-xs mt-1" style="color: var(--muted-foreground);">Separate skills with commas</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('newCampaignModal')">Cancel</button>
+                <button type="submit" class="btn-primary" onclick="createCampaign()">Create Campaign</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-semibold">Settings</h2>
+                    <button class="btn-close" onclick="closeModal('settingsModal')">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <!-- Account Settings -->
+                <div class="settings-section">
+                    <h3>Account Settings</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Profile Information</div>
+                            <div class="settings-item-description">Update your profile details and preferences</div>
+                        </div>
+                        <button class="btn-outline text-sm">Edit Profile</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Change Password</div>
+                            <div class="settings-item-description">Update your account password</div>
+                        </div>
+                        <button class="btn-outline text-sm">Change</button>
+                    </div>
+                </div>
+                
+                <!-- Notification Settings -->
+                <div class="settings-section">
+                    <h3>Notifications</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Email Notifications</div>
+                            <div class="settings-item-description">Receive campaign updates via email</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Push Notifications</div>
+                            <div class="settings-item-description">Receive real-time push notifications</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Weekly Reports</div>
+                            <div class="settings-item-description">Receive weekly performance summaries</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+                
+                <!-- AI Settings -->
+                <div class="settings-section">
+                    <h3>AI Intelligence</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">AI Recommendations</div>
+                            <div class="settings-item-description">Enable AI-powered candidate recommendations</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Auto-scoring</div>
+                            <div class="settings-item-description">Automatically score candidates using AI</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Smart Alerts</div>
+                            <div class="settings-item-description">Get intelligent alerts for important events</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+                
+                <!-- Privacy & Security -->
+                <div class="settings-section">
+                    <h3>Privacy & Security</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Two-Factor Authentication</div>
+                            <div class="settings-item-description">Add an extra layer of security to your account</div>
+                        </div>
+                        <button class="btn-outline text-sm">Enable 2FA</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Data Export</div>
+                            <div class="settings-item-description">Export your campaign and candidate data</div>
+                        </div>
+                        <button class="btn-outline text-sm">Export Data</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Session Timeout</div>
+                            <div class="settings-item-description">Automatically log out after inactivity</div>
+                        </div>
+                        <select class="form-select" style="width: auto; min-width: 120px;">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="60">1 hour</option>
+                            <option value="240">4 hours</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Integration Settings -->
+                <div class="settings-section">
+                    <h3>Integrations</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">LinkedIn Integration</div>
+                            <div class="settings-item-description">Connect your LinkedIn account for enhanced sourcing</div>
+                        </div>
+                        <button class="btn-primary text-sm">Connect</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Slack Notifications</div>
+                            <div class="settings-item-description">Send campaign updates to Slack channels</div>
+                        </div>
+                        <button class="btn-outline text-sm">Configure</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Calendar Sync</div>
+                            <div class="settings-item-description">Sync interviews with your calendar</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('settingsModal')">Close</button>
+                <button type="button" class="btn-primary" onclick="saveSettings()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions FAB -->
+    <div class="quick-actions-fab">
+        <div class="fab-menu" id="fabMenu">
+            <div class="fab-item">
+                <div class="fab-label">New Campaign</div>
+                <button class="fab-button" onclick="openNewCampaignModal()" title="New Campaign">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="fab-item">
+                <div class="fab-label">Quick Search</div>
+                <button class="fab-button" onclick="openCommandPalette()" title="Quick Search">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="fab-item">
+                <div class="fab-label">Export Data</div>
+                <button class="fab-button" onclick="exportReport()" title="Export Data">
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="fab-item">
+                <div class="fab-label">Quick Actions</div>
+                <button class="fab-button" onclick="toggleQuickActionsPanel()" title="Quick Actions">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="fab-item">
+                <div class="fab-label">Settings</div>
+                <button class="fab-button" onclick="openSettingsModal()" title="Settings">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()">
+            <i data-lucide="more-horizontal" class="w-6 h-6"></i>
+        </button>
+    </div>
+    
+    <!-- Quick Actions Panel -->
+    <div id="quickActionsPanel" class="quick-actions-panel">
+        <div class="quick-actions-header">
+            <div class="flex items-center justify-between w-full">
+                <h3 class="text-lg font-semibold">Quick Actions</h3>
+                <button class="btn-close" onclick="toggleQuickActionsPanel()">&times;</button>
+            </div>
+        </div>
+        <div class="quick-actions-body">
+            <!-- Navigation Actions -->
+            <div class="quick-action-item" onclick="switchView('ai-intelligence')">
+                <div class="quick-action-icon">
+                    <i data-lucide="brain" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">AI Intelligence</div>
+                    <div class="quick-action-description">View AI recommendations and insights</div>
+                </div>
+                <div class="quick-action-shortcut">Alt+1</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="switchView('performance')">
+                <div class="quick-action-icon">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Performance</div>
+                    <div class="quick-action-description">Monitor system performance metrics</div>
+                </div>
+                <div class="quick-action-shortcut">Alt+2</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="switchView('pipeline')">
+                <div class="quick-action-icon">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Pipeline</div>
+                    <div class="quick-action-description">Manage candidate pipeline</div>
+                </div>
+                <div class="quick-action-shortcut">Alt+3</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="switchView('campaigns')">
+                <div class="quick-action-icon">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Campaigns</div>
+                    <div class="quick-action-description">View and manage campaigns</div>
+                </div>
+                <div class="quick-action-shortcut">Alt+4</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="switchView('analytics')">
+                <div class="quick-action-icon">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Analytics</div>
+                    <div class="quick-action-description">View detailed analytics</div>
+                </div>
+                <div class="quick-action-shortcut">Alt+5</div>
+            </div>
+            
+            <!-- Action Items -->
+            <div style="height: 1px; background: var(--border); margin: 16px 0;"></div>
+            
+            <div class="quick-action-item" onclick="openNewCampaignModal()">
+                <div class="quick-action-icon">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">New Campaign</div>
+                    <div class="quick-action-description">Create a new recruitment campaign</div>
+                </div>
+                <div class="quick-action-shortcut">Ctrl+N</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="openCommandPalette()">
+                <div class="quick-action-icon">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Search</div>
+                    <div class="quick-action-description">Search campaigns and candidates</div>
+                </div>
+                <div class="quick-action-shortcut">Ctrl+K</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="exportReport()">
+                <div class="quick-action-icon">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Export Report</div>
+                    <div class="quick-action-description">Export current data as CSV/PDF</div>
+                </div>
+                <div class="quick-action-shortcut">Ctrl+E</div>
+            </div>
+            
+            <div class="quick-action-item" onclick="openSettingsModal()">
+                <div class="quick-action-icon">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </div>
+                <div class="quick-action-content">
+                    <div class="quick-action-title">Settings</div>
+                    <div class="quick-action-description">Configure application settings</div>
+                </div>
+                <div class="quick-action-shortcut">Ctrl+,</div>
+            </div>
+            
+            <!-- Recent Actions -->
+            <div class="recent-actions">
+                <div class="recent-actions-title">Recent Actions</div>
+                <div class="recent-action-item" onclick="switchView('campaigns')">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    <span class="text-xs">Viewed TechStartup campaign</span>
+                    <span class="recent-action-time">2m ago</span>
+                </div>
+                <div class="recent-action-item" onclick="exportReport()">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    <span class="text-xs">Exported performance report</span>
+                    <span class="recent-action-time">5m ago</span>
+                </div>
+                <div class="recent-action-item" onclick="switchView('pipeline')">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    <span class="text-xs">Updated candidate pipeline</span>
+                    <span class="recent-action-time">12m ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Command Palette -->
+    <div id="commandPalette" class="command-palette">
+        <div class="command-palette-content">
+            <input type="text" class="command-search" placeholder="Type a command or search..." id="commandSearch" />
+            <div class="command-results" id="commandResults">
+                <div class="command-item" onclick="switchView('ai-intelligence')">
+                    <i data-lucide="brain" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">AI Intelligence Center</div>
+                        <div class="command-item-subtitle">View AI recommendations and insights</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+1</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('performance')">
+                    <i data-lucide="activity" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Performance Monitoring</div>
+                        <div class="command-item-subtitle">Monitor system performance metrics</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+2</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('pipeline')">
+                    <i data-lucide="users" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Candidate Pipeline</div>
+                        <div class="command-item-subtitle">Manage candidate pipeline</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+3</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('campaigns')">
+                    <i data-lucide="target" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Campaign Management</div>
+                        <div class="command-item-subtitle">View and manage campaigns</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+4</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('analytics')">
+                    <i data-lucide="bar-chart-3" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Analytics Dashboard</div>
+                        <div class="command-item-subtitle">View detailed analytics</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+5</div>
+                </div>
+                
+                <div class="command-item" onclick="openNewCampaignModal()">
+                    <i data-lucide="plus-circle" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">New Campaign</div>
+                        <div class="command-item-subtitle">Create a new recruitment campaign</div>
+                    </div>
+                    <div class="command-item-shortcut">Ctrl+N</div>
+                </div>
+                
+                <div class="command-item" onclick="exportReport()">
+                    <i data-lucide="download" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Export Report</div>
+                        <div class="command-item-subtitle">Export current data as CSV/PDF</div>
+                    </div>
+                    <div class="command-item-shortcut">Ctrl+E</div>
+                </div>
+                
+                <div class="command-item" onclick="openSettingsModal()">
+                    <i data-lucide="settings" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Settings</div>
+                        <div class="command-item-subtitle">Configure application settings</div>
+                    </div>
+                    <div class="command-item-shortcut">Ctrl+,</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // View switching functionality
+        function switchView(viewId) {
+            // Hide all views
+            const views = document.querySelectorAll('.view-container');
+            views.forEach(view => view.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Update navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Update header
+            updateHeader(viewId);
+        }
+        
+        function updateHeader(viewId) {
+            const titles = {
+                'ai-intelligence': {
+                    title: 'AI Intelligence Center',
+                    subtitle: 'Advanced pattern recognition and predictive analytics'
+                },
+                'performance': {
+                    title: 'Performance Monitoring',
+                    subtitle: 'Real-time system health and business metrics'
+                },
+                'pipeline': {
+                    title: 'Candidate Pipeline',
+                    subtitle: 'Track and optimize your recruitment pipeline'
+                },
+                'campaigns': {
+                    title: 'Campaign Management',
+                    subtitle: 'Orchestrate global talent acquisition campaigns'
+                },
+                'analytics': {
+                    title: 'Analytics Dashboard',
+                    subtitle: 'Global talent acquisition performance insights'
+                }
+            };
+            
+            document.getElementById('view-title').textContent = titles[viewId].title;
+            document.getElementById('view-subtitle').textContent = titles[viewId].subtitle;
+        }
+        
+        // Modal Functions
+        function openNewCampaignModal() {
+            document.getElementById('newCampaignModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal(event.target.id);
+            }
+        });
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const activeModal = document.querySelector('.modal-overlay.active');
+                if (activeModal) {
+                    closeModal(activeModal.id);
+                }
+            }
+        });
+        
+        // Campaign Functions
+        function createCampaign() {
+            const form = document.getElementById('newCampaignForm');
+            if (form.checkValidity()) {
+                // Simulate campaign creation
+                showNotification('Campaign created successfully!', 'success');
+                closeModal('newCampaignModal');
+                form.reset();
+            } else {
+                form.reportValidity();
+            }
+        }
+        
+        // Settings Functions
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+        }
+        
+        function saveSettings() {
+            showNotification('Settings saved successfully!', 'success');
+            closeModal('settingsModal');
+        }
+        
+        // Export Function
+        function exportReport() {
+            showNotification('Report export started. You will receive an email when ready.', 'info');
+        }
+        
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--destructive)' : 'var(--primary)'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 2000;
+                font-size: 14px;
+                font-weight: 500;
+                max-width: 400px;
+                animation: slideInRight 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Add notification animations to CSS
+        const notificationStyles = document.createElement('style');
+        notificationStyles.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(notificationStyles);
+        
+        // Quick Actions Functions
+        let fabMenuOpen = false;
+        let quickActionsPanelOpen = false;
+        let commandPaletteOpen = false;
+        let headerQuickActionsOpen = false;
+        
+        function toggleFabMenu() {
+            const fabMain = document.getElementById('fabMain');
+            const fabMenu = document.getElementById('fabMenu');
+            
+            fabMenuOpen = !fabMenuOpen;
+            
+            if (fabMenuOpen) {
+                fabMain.classList.add('active');
+                fabMenu.classList.add('active');
+                // Close other menus
+                closeHeaderQuickActions();
+            } else {
+                fabMain.classList.remove('active');
+                fabMenu.classList.remove('active');
+            }
+        }
+        
+        function toggleHeaderQuickActions() {
+            const menu = document.getElementById('headerQuickActionsMenu');
+            const button = document.getElementById('headerQuickActionBtn');
+            const chevron = document.getElementById('headerQuickActionChevron');
+            
+            headerQuickActionsOpen = !headerQuickActionsOpen;
+            
+            if (headerQuickActionsOpen) {
+                menu.classList.add('active');
+                button.classList.add('active');
+                chevron.classList.add('rotated');
+                // Close other menus
+                if (fabMenuOpen) toggleFabMenu();
+                if (quickActionsPanelOpen) toggleQuickActionsPanel();
+            } else {
+                menu.classList.remove('active');
+                button.classList.remove('active');
+                chevron.classList.remove('rotated');
+            }
+        }
+        
+        function closeHeaderQuickActions() {
+            if (headerQuickActionsOpen) {
+                const menu = document.getElementById('headerQuickActionsMenu');
+                const button = document.getElementById('headerQuickActionBtn');
+                const chevron = document.getElementById('headerQuickActionChevron');
+                
+                headerQuickActionsOpen = false;
+                menu.classList.remove('active');
+                button.classList.remove('active');
+                chevron.classList.remove('rotated');
+            }
+        }
+        
+        function toggleQuickActionsPanel() {
+            const panel = document.getElementById('quickActionsPanel');
+            quickActionsPanelOpen = !quickActionsPanelOpen;
+            
+            if (quickActionsPanelOpen) {
+                panel.classList.add('active');
+                // Close other menus
+                if (fabMenuOpen) toggleFabMenu();
+                closeHeaderQuickActions();
+            } else {
+                panel.classList.remove('active');
+            }
+        }
+        
+        function openCommandPalette() {
+            const palette = document.getElementById('commandPalette');
+            const search = document.getElementById('commandSearch');
+            
+            commandPaletteOpen = true;
+            palette.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Focus search input
+            setTimeout(() => {
+                search.focus();
+            }, 100);
+            
+            // Close other menus
+            if (fabMenuOpen) toggleFabMenu();
+            closeHeaderQuickActions();
+            if (quickActionsPanelOpen) toggleQuickActionsPanel();
+        }
+        
+        function closeCommandPalette() {
+            const palette = document.getElementById('commandPalette');
+            const search = document.getElementById('commandSearch');
+            
+            commandPaletteOpen = false;
+            palette.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            search.value = '';
+            
+            // Reset search results
+            filterCommands('');
+        }
+        
+        // Command palette search functionality
+        function filterCommands(searchTerm) {
+            const results = document.getElementById('commandResults');
+            const items = results.querySelectorAll('.command-item');
+            
+            items.forEach(item => {
+                const title = item.querySelector('.command-item-title').textContent.toLowerCase();
+                const subtitle = item.querySelector('.command-item-subtitle').textContent.toLowerCase();
+                const search = searchTerm.toLowerCase();
+                
+                if (title.includes(search) || subtitle.includes(search)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Command Palette: Ctrl+K or Cmd+K
+            if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+                event.preventDefault();
+                if (!commandPaletteOpen) {
+                    openCommandPalette();
+                } else {
+                    closeCommandPalette();
+                }
+            }
+            
+            // New Campaign: Ctrl+N or Cmd+N
+            if ((event.ctrlKey || event.metaKey) && event.key === 'n') {
+                event.preventDefault();
+                openNewCampaignModal();
+            }
+            
+            // Export: Ctrl+E or Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === 'e') {
+                event.preventDefault();
+                exportReport();
+            }
+            
+            // Settings: Ctrl+, or Cmd+,
+            if ((event.ctrlKey || event.metaKey) && event.key === ',') {
+                event.preventDefault();
+                openSettingsModal();
+            }
+            
+            // View shortcuts: Alt+1-5
+            if (event.altKey && event.key >= '1' && event.key <= '5') {
+                event.preventDefault();
+                const views = ['ai-intelligence', 'performance', 'pipeline', 'campaigns', 'analytics'];
+                switchView(views[parseInt(event.key) - 1]);
+            }
+            
+            // Close command palette with Escape
+            if (event.key === 'Escape' && commandPaletteOpen) {
+                closeCommandPalette();
+            }
+            
+            // Close quick actions panel with Escape
+            if (event.key === 'Escape' && quickActionsPanelOpen) {
+                toggleQuickActionsPanel();
+            }
+        });
+        
+        // Command palette search input
+        document.getElementById('commandSearch').addEventListener('input', function(event) {
+            filterCommands(event.target.value);
+        });
+        
+        // Close command palette when clicking outside
+        document.getElementById('commandPalette').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeCommandPalette();
+            }
+        });
+        
+        // Close quick actions panel when clicking outside
+        document.addEventListener('click', function(event) {
+            const panel = document.getElementById('quickActionsPanel');
+            const fab = document.querySelector('.quick-actions-fab');
+            const headerMenu = document.getElementById('headerQuickActionsMenu');
+            const headerButton = document.getElementById('headerQuickActionBtn');
+            
+            if (quickActionsPanelOpen && !panel.contains(event.target) && !fab.contains(event.target)) {
+                toggleQuickActionsPanel();
+            }
+            
+            if (fabMenuOpen && !fab.contains(event.target)) {
+                toggleFabMenu();
+            }
+            
+            if (headerQuickActionsOpen && !headerMenu.contains(event.target) && !headerButton.contains(event.target)) {
+                closeHeaderQuickActions();
+            }
+        });
+        
+        // Enhanced view switching with quick actions integration
+        const originalSwitchView = switchView;
+        switchView = function(viewId) {
+            originalSwitchView(viewId);
+            
+            // Close all quick action menus after navigation
+            if (quickActionsPanelOpen) {
+                toggleQuickActionsPanel();
+            }
+            
+            if (commandPaletteOpen) {
+                closeCommandPalette();
+            }
+            
+            closeHeaderQuickActions();
+            
+            // Add to recent actions
+            addToRecentActions(`Switched to ${viewId.replace('-', ' ')}`);
+        };
+
+        function initializeCampaignManagement() {
+            const container = document.getElementById('campaignCardsContainer');
+            const statusSelect = document.getElementById('campaignStatusFilter');
+            const phaseSelect = document.getElementById('campaignPhaseFilter');
+            const timeframeSelect = document.getElementById('campaignTimeFilter');
+            const sortSelect = document.getElementById('campaignSort');
+            const searchInput = document.getElementById('campaignSearchInput');
+            const viewButtons = Array.from(document.querySelectorAll('.view-toggle-button'));
+
+            if (!container || !statusSelect || !phaseSelect || !timeframeSelect || !sortSelect || !searchInput) {
+                return;
+            }
+
+            const cards = Array.from(container.querySelectorAll('.campaign-card'));
+            if (!cards.length) {
+                return;
+            }
+
+            const state = {
+                container,
+                cards,
+                filters: {
+                    status: statusSelect,
+                    phase: phaseSelect,
+                    timeframe: timeframeSelect,
+                    sort: sortSelect,
+                    search: searchInput
+                },
+                viewButtons,
+                currentView: 'grid'
+            };
+
+            cards.forEach((card, index) => {
+                card.dataset.index = index.toString();
+                const keywords = [
+                    card.dataset.name || '',
+                    card.dataset.role || '',
+                    card.dataset.status || '',
+                    `phase ${card.dataset.phase || ''}`
+                ].join(' ').toLowerCase();
+                card.dataset.keywords = keywords;
+            });
+
+            const applyFilters = () => updateCampaignCards(state);
+
+            statusSelect.addEventListener('change', applyFilters);
+            phaseSelect.addEventListener('change', applyFilters);
+            timeframeSelect.addEventListener('change', applyFilters);
+            sortSelect.addEventListener('change', applyFilters);
+            searchInput.addEventListener('input', applyFilters);
+
+            viewButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const mode = button.dataset.viewMode || 'grid';
+                    if (mode === state.currentView) return;
+                    state.currentView = mode;
+                    updateCampaignViewMode(state);
+                    applyFilters();
+                });
+            });
+
+            updateCampaignViewMode(state);
+            applyFilters();
+        }
+
+        function updateCampaignCards(state) {
+            const { container, cards, filters } = state;
+            if (!container) return;
+
+            const statusValue = filters.status.value;
+            const phaseValue = filters.phase.value;
+            const timeframeValue = filters.timeframe.value;
+            const sortValue = filters.sort.value;
+            const searchTerm = (filters.search.value || '').trim().toLowerCase();
+
+            const sortedCards = getSortedCampaignCards(cards, sortValue);
+
+            sortedCards.forEach(card => container.appendChild(card));
+
+            sortedCards.forEach(card => {
+                const matchesStatus = !statusValue || card.dataset.status === statusValue;
+                const matchesPhase = !phaseValue || card.dataset.phase === phaseValue;
+                const matchesTimeframe = timeframeValue === 'all' || card.dataset.timeframe === timeframeValue;
+                const keywords = card.dataset.keywords || '';
+                const matchesSearch = !searchTerm || keywords.includes(searchTerm);
+
+                card.style.display = matchesStatus && matchesPhase && matchesTimeframe && matchesSearch ? '' : 'none';
+            });
+        }
+
+        function updateCampaignViewMode(state) {
+            const { container, viewButtons, currentView } = state;
+            if (!container) return;
+
+            if (currentView === 'list') {
+                container.classList.add('list-view');
+            } else {
+                container.classList.remove('list-view');
+            }
+
+            viewButtons.forEach(button => {
+                const mode = button.dataset.viewMode || 'grid';
+                const isActive = mode === currentView;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive.toString());
+            });
+        }
+
+        function getSortedCampaignCards(cards, sortKey) {
+            const statusPriority = {
+                critical: 0,
+                warning: 1,
+                active: 2,
+                completed: 3,
+                paused: 4
+            };
+
+            return cards.slice().sort((a, b) => {
+                const sortBy = sortKey || 'recent';
+                const fallback = (parseInt(a.dataset.index || '0', 10)) - (parseInt(b.dataset.index || '0', 10));
+                let comparison = 0;
+
+                switch (sortBy) {
+                    case 'deadline':
+                        comparison = datasetNumber(a.dataset.deadline, 999) - datasetNumber(b.dataset.deadline, 999);
+                        break;
+                    case 'progress':
+                        comparison = datasetNumber(b.dataset.progress, 0) - datasetNumber(a.dataset.progress, 0);
+                        break;
+                    case 'status':
+                        comparison = (statusPriority[a.dataset.status] ?? 99) - (statusPriority[b.dataset.status] ?? 99);
+                        break;
+                    case 'recent':
+                    default:
+                        comparison = datasetTimestamp(b.dataset.updated) - datasetTimestamp(a.dataset.updated);
+                        break;
+                }
+
+                if (comparison === 0) {
+                    return fallback;
+                }
+                return comparison;
+            });
+        }
+
+        function datasetNumber(value, fallback) {
+            if (value === undefined || value === null || value === '') {
+                return fallback;
+            }
+            const numeric = Number(value);
+            return Number.isFinite(numeric) ? numeric : fallback;
+        }
+
+        function datasetTimestamp(value) {
+            const time = Date.parse(value || '');
+            return Number.isNaN(time) ? 0 : time;
+        }
+
+        // Recent actions tracking
+        let recentActions = [];
+        
+        function addToRecentActions(action) {
+            const now = new Date();
+            recentActions.unshift({
+                action: action,
+                time: now
+            });
+            
+            // Keep only last 5 actions
+            if (recentActions.length > 5) {
+                recentActions = recentActions.slice(0, 5);
+            }
+            
+            updateRecentActionsDisplay();
+        }
+        
+        function updateRecentActionsDisplay() {
+            // This would update the recent actions in the quick actions panel
+            // For now, we'll keep the static examples
+        }
+        
+        function formatTimeAgo(date) {
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+            
+            if (diff < 60) return `${diff}s ago`;
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            return `${Math.floor(diff / 86400)}d ago`;
+        }
+        
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeCampaignManagement();
+            // Revenue Chart (only initialize if canvas exists and is visible)
+            const canvas = document.getElementById('revenueChart');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [620000, 680000, 720000, 780000, 820000, 847000],
+                            borderColor: '#2D2D2D',
+                            backgroundColor: 'rgba(45, 45, 45, 0.05)',
+                            tension: 0.3,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#2D2D2D',
+                            pointBorderColor: '#FFFFFF',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: { 
+                                    color: 'rgba(0,0,0,0.03)',
+                                    borderColor: 'transparent'
+                                },
+                                ticks: {
+                                    color: '#8A8A8A',
+                                    font: { size: 11 },
+                                    callback: function(value) {
+                                        return '$' + (value/1000) + 'K';
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { 
+                                    color: 'rgba(0,0,0,0.03)',
+                                    borderColor: 'transparent'
+                                },
+                                ticks: { 
+                                    color: '#8A8A8A',
+                                    font: { size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

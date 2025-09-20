@@ -1,0 +1,291 @@
+/* Priority Access Theme - Adapted from Genius Platform */
+@import url('.superdesign/design_iterations/genius_platform_theme.css');
+
+:root {
+  /* Inherit all Genius Platform variables */
+  
+  /* Priority Access Specific Enhancements */
+  --priority-access-card: var(--genius-white);
+  --priority-access-card-shadow: var(--shadow-lg);
+  --priority-access-border: var(--genius-accent-light);
+  
+  /* Status Colors for Priority Access */
+  --status-pending: var(--ai-warning);
+  --status-confirmed: var(--ai-success);
+  --status-processing: var(--ai-neural);
+  
+  /* Interactive Elements */
+  --button-disabled: var(--genius-cream);
+  --button-disabled-text: var(--genius-brown-dark);
+  --checkbox-accent: var(--genius-primary-orange);
+  
+  /* Priority Access Typography */
+  --heading-priority: var(--genius-primary-red);
+  --subheading-priority: var(--genius-brown-dark);
+  --body-priority: var(--genius-text-dark);
+  
+  /* Form Elements */
+  --input-focus-ring: var(--genius-primary-orange);
+  --input-border: var(--genius-accent-light);
+  --input-background: var(--genius-cream);
+}
+
+/* Priority Access Card Styling */
+.priority-access-card {
+  background: var(--priority-access-card) !important;
+  border: 1px solid var(--priority-access-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--priority-access-card-shadow) !important;
+  padding: 2rem !important;
+  max-width: 600px !important;
+  margin: 2rem auto !important;
+}
+
+/* Priority Access Headers */
+.priority-access-title {
+  font-family: var(--font-sans) !important;
+  font-size: 2.5rem !important;
+  font-weight: 700 !important;
+  color: var(--heading-priority) !important;
+  text-align: center !important;
+  margin-bottom: 2rem !important;
+  line-height: 1.2 !important;
+}
+
+.priority-access-subtitle {
+  font-family: var(--font-sans) !important;
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  color: var(--subheading-priority) !important;
+  margin-bottom: 1rem !important;
+}
+
+/* Search Details Block */
+.search-details {
+  background: var(--genius-background) !important;
+  border: 1px solid var(--genius-accent-light) !important;
+  border-radius: var(--radius) !important;
+  padding: 1.5rem !important;
+  margin-bottom: 2rem !important;
+}
+
+.search-details-item {
+  display: flex !important;
+  justify-content: space-between !important;
+  margin-bottom: 0.75rem !important;
+  padding: 0.5rem 0 !important;
+  border-bottom: 1px solid var(--genius-accent-light) !important;
+}
+
+.search-details-item:last-child {
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+}
+
+.search-details-label {
+  font-weight: 600 !important;
+  color: var(--genius-brown-dark) !important;
+}
+
+.search-details-value {
+  color: var(--genius-text-dark) !important;
+  font-weight: 500 !important;
+}
+
+/* Key Terms Summary */
+.key-terms {
+  background: var(--genius-cream) !important;
+  border-left: 4px solid var(--genius-primary-red) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 1.5rem !important;
+  margin-bottom: 2rem !important;
+}
+
+.key-terms ul {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.key-terms li {
+  position: relative !important;
+  padding-left: 1.5rem !important;
+  margin-bottom: 0.75rem !important;
+  color: var(--body-priority) !important;
+  font-weight: 500 !important;
+}
+
+.key-terms li::before {
+  content: '•' !important;
+  color: var(--genius-primary-red) !important;
+  font-weight: 900 !important;
+  position: absolute !important;
+  left: 0 !important;
+  font-size: 1.2rem !important;
+}
+
+/* Form Elements */
+.priority-form {
+  background: var(--genius-white) !important;
+  border: 1px solid var(--input-border) !important;
+  border-radius: var(--radius) !important;
+  padding: 2rem !important;
+}
+
+.form-group {
+  margin-bottom: 1.5rem !important;
+}
+
+.form-label {
+  display: block !important;
+  font-weight: 600 !important;
+  color: var(--genius-brown-dark) !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.form-input {
+  width: 100% !important;
+  padding: 0.875rem 1rem !important;
+  border: 2px solid var(--input-border) !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--input-background) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 1rem !important;
+  color: var(--genius-text-dark) !important;
+  transition: all var(--transition-normal) !important;
+}
+
+.form-input:focus {
+  outline: none !important;
+  border-color: var(--input-focus-ring) !important;
+  box-shadow: 0 0 0 3px rgba(255, 87, 24, 0.1) !important;
+  background: var(--genius-white) !important;
+}
+
+/* Checkbox Styling */
+.checkbox-group {
+  display: flex !important;
+  align-items: flex-start !important;
+  margin-bottom: 2rem !important;
+}
+
+.checkbox-input {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  margin-right: 0.75rem !important;
+  margin-top: 0.125rem !important;
+  accent-color: var(--checkbox-accent) !important;
+}
+
+.checkbox-label {
+  color: var(--genius-text-dark) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+}
+
+/* Priority Access Button */
+.btn-priority-access {
+  width: 100% !important;
+  padding: 1rem 2rem !important;
+  font-family: var(--font-sans) !important;
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  color: var(--genius-white) !important;
+  background: var(--genius-primary-red) !important;
+  border: none !important;
+  border-radius: var(--radius) !important;
+  cursor: pointer !important;
+  transition: all var(--transition-normal) !important;
+  letter-spacing: 0.025em !important;
+}
+
+.btn-priority-access:hover:not(:disabled) {
+  background: var(--genius-primary-orange) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--shadow-xl) !important;
+}
+
+.btn-priority-access:disabled {
+  background: var(--button-disabled) !important;
+  color: var(--button-disabled-text) !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Status Indicators */
+.status-indicator-priority {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0.5rem 1rem !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+}
+
+.status-pending {
+  background: var(--status-pending) !important;
+  color: var(--genius-white) !important;
+}
+
+.status-processing {
+  background: var(--status-processing) !important;
+  color: var(--genius-white) !important;
+}
+
+.status-confirmed {
+  background: var(--status-confirmed) !important;
+  color: var(--genius-white) !important;
+}
+
+/* Loading State */
+.loading-spinner {
+  border: 3px solid var(--genius-accent-light) !important;
+  border-top: 3px solid var(--genius-primary-orange) !important;
+  border-radius: 50% !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  animation: spin 1s linear infinite !important;
+  margin: 0 auto !important;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Success Confirmation */
+.confirmation-icon {
+  width: 4rem !important;
+  height: 4rem !important;
+  background: var(--ai-success) !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto 1.5rem !important;
+  color: var(--genius-white) !important;
+  font-size: 1.5rem !important;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .priority-access-card {
+    margin: 1rem !important;
+    padding: 1.5rem !important;
+  }
+  
+  .priority-access-title {
+    font-size: 2rem !important;
+  }
+  
+  .search-details-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .search-details-value {
+    margin-top: 0.25rem !important;
+  }
+}

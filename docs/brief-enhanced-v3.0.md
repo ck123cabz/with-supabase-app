@@ -1,4 +1,6 @@
 # Project Brief: AI-Powered Revenue Intelligence Engine v3.0
+> **Update January 2025:** This brief is retained for historical context. For current implementation status and guidance, reference `design-docs/joingenius_context/context-master-v1.md` (single source of truth).
+
 ## Template Genius Revolutionary Recruiting Platform
 
 ---

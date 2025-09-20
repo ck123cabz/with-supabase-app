@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Revenue Intelligence - Team Collaboration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: oklch(0.0900 0 0);
+            --foreground: oklch(0.9800 0 0);
+            --card: oklch(0.1200 0 0);
+            --card-foreground: oklch(0.9800 0 0);
+            --primary: oklch(0.65 0.25 280);
+            --primary-foreground: oklch(1.0000 0 0);
+            --secondary: oklch(0.2000 0 0);
+            --secondary-foreground: oklch(0.9800 0 0);
+            --muted: oklch(0.1800 0 0);
+            --muted-foreground: oklch(0.6500 0 0);
+            --accent: oklch(0.2200 0 0);
+            --accent-foreground: oklch(0.9800 0 0);
+            --destructive: oklch(0.60 0.25 15);
+            --destructive-foreground: oklch(1.0000 0 0);
+            --border: oklch(0.2500 0 0);
+            --input: oklch(0.2500 0 0);
+            --ring: oklch(0.65 0.25 280);
+            --success: oklch(0.70 0.20 160);
+            --warning: oklch(0.60 0.25 45);
+            --info: oklch(0.65 0.25 200);
+            --sidebar: oklch(0.1000 0 0);
+            --sidebar-foreground: oklch(0.9800 0 0);
+            --sidebar-border: oklch(0.2200 0 0);
+            --sidebar-accent: oklch(0.2200 0 0);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: oklch(var(--background)) !important;
+            color: oklch(var(--foreground)) !important;
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+        }
+
+        .team-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+            position: relative;
+        }
+
+        .team-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: oklch(var(--primary-foreground));
+            font-size: 14px;
+            position: relative;
+        }
+
+        .status-indicator {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid oklch(var(--card));
+        }
+
+        .status-online {
+            background: oklch(var(--success));
+        }
+
+        .status-busy {
+            background: oklch(var(--destructive));
+        }
+
+        .status-away {
+            background: oklch(var(--warning));
+        }
+
+        .status-offline {
+            background: oklch(var(--muted));
+        }
+
+        .activity-item {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .activity-item:hover {
+            background: oklch(var(--accent));
+        }
+
+        .activity-timeline {
+            position: relative;
+        }
+
+        .activity-timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: oklch(var(--border));
+        }
+
+        .activity-dot {
+            position: absolute;
+            left: 16px;
+            top: 12px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 2px solid oklch(var(--card));
+            z-index: 1;
+        }
+
+        .chat-bubble {
+            background: oklch(var(--accent));
+            border-radius: 1rem 1rem 1rem 0.25rem;
+            padding: 0.75rem 1rem;
+            max-width: 80%;
+        }
+
+        .chat-bubble.own {
+            background: oklch(var(--primary));
+            color: oklch(var(--primary-foreground));
+            border-radius: 1rem 1rem 0.25rem 1rem;
+            margin-left: auto;
+        }
+
+        .task-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.5rem;
+            padding: 1rem;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            background: oklch(var(--accent));
+            border-color: oklch(var(--primary));
+        }
+
+        .task-priority-high {
+            border-left: 3px solid oklch(var(--destructive));
+        }
+
+        .task-priority-medium {
+            border-left: 3px solid oklch(var(--warning));
+        }
+
+        .task-priority-low {
+            border-left: 3px solid oklch(var(--success));
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-gradient-primary {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: oklch(var(--destructive));
+            color: oklch(var(--destructive-foreground));
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-expanded {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 50;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar-transition sidebar-expanded flex flex-col" style="background: oklch(var(--sidebar)); border-right: 1px solid oklch(var(--sidebar-border));">
+            <div class="p-6 border-b" style="border-color: oklch(var(--sidebar-border));">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 ai-gradient-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="sidebar-text">
+                        <h1 class="text-lg font-bold" style="color: oklch(var(--sidebar-foreground));">GENIUS</h1>
+                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Team Hub</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Team Spaces</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors sidebar-text" style="background: oklch(var(--sidebar-accent)); color: oklch(var(--primary));">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>Team Overview</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Chat Channels</span>
+                        <div class="notification-badge">3</div>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>Shared Tasks</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">12</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Team Calendar</span>
+                    </a>
+                </div>
+                
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Team Members</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors">
+                            <div class="member-avatar" style="background: oklch(var(--primary));">
+                                JS
+                                <div class="status-indicator status-online"></div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium" style="color: oklch(var(--sidebar-foreground));">Jordan Smith</p>
+                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">Team Lead</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors">
+                            <div class="member-avatar" style="background: oklch(var(--success));">
+                                AM
+                                <div class="status-indicator status-busy"></div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium" style="color: oklch(var(--sidebar-foreground));">Alice Martinez</p>
+                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">Recruiter</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors">
+                            <div class="member-avatar" style="background: oklch(var(--info));">
+                                RC
+                                <div class="status-indicator status-online"></div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium" style="color: oklch(var(--sidebar-foreground));">Ryan Chen</p>
+                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">AI Specialist</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors">
+                            <div class="member-avatar" style="background: oklch(var(--warning));">
+                                EP
+                                <div class="status-indicator status-away"></div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium" style="color: oklch(var(--sidebar-foreground));">Emma Parker</p>
+                                <p class="text-xs" style="color: oklch(var(--muted-foreground));">Data Analyst</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="p-6" style="background: oklch(var(--card)); border-bottom: 1px solid oklch(var(--border));">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">Team Collaboration Hub</h1>
+                        <p class="mt-1" style="color: oklch(var(--muted-foreground));">Real-time team coordination and shared workspace</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 px-3 py-1 rounded-full" style="background: oklch(var(--success) / 0.1); color: oklch(var(--success));">
+                            <div class="w-2 h-2 rounded-full pulse-animation" style="background: oklch(var(--success));"></div>
+                            <span class="text-sm font-medium">4 Online</span>
+                        </div>
+                        <button class="flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">
+                            <i data-lucide="video" class="w-4 h-4"></i>
+                            <span>Start Meeting</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
+                    <!-- Left Column: Activity & Chat -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Team Activity Feed -->
+                        <div class="team-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Team Activity Feed</h3>
+                                <button class="text-sm px-3 py-1 rounded-lg transition-colors" style="background: oklch(var(--accent)); color: oklch(var(--accent-foreground));">
+                                    View All
+                                </button>
+                            </div>
+                            <div class="activity-timeline space-y-4 max-h-80 overflow-y-auto">
+                                <div class="activity-item relative">
+                                    <div class="activity-dot" style="background: oklch(var(--success));"></div>
+                                    <div class="ml-10">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--primary));">JS</div>
+                                            <span class="font-medium">Jordan Smith</span>
+                                            <span class="text-xs" style="color: oklch(var(--muted-foreground));">2 mins ago</span>
+                                        </div>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">Completed campaign review for TechStartup Inc - moving to Phase 4</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-item relative">
+                                    <div class="activity-dot" style="background: oklch(var(--info));"></div>
+                                    <div class="ml-10">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--success));">AM</div>
+                                            <span class="font-medium">Alice Martinez</span>
+                                            <span class="text-xs" style="color: oklch(var(--muted-foreground));">15 mins ago</span>
+                                        </div>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">Added 3 new candidates to pipeline - AI match scores: 94%, 87%, 91%</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-item relative">
+                                    <div class="activity-dot" style="background: oklch(var(--warning));"></div>
+                                    <div class="ml-10">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--info));">RC</div>
+                                            <span class="font-medium">Ryan Chen</span>
+                                            <span class="text-xs" style="color: oklch(var(--muted-foreground));">1 hour ago</span>
+                                        </div>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">AI pattern recognition identified potential issue with FinanceCorp campaign</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="activity-item relative">
+                                    <div class="activity-dot" style="background: oklch(var(--primary));"></div>
+                                    <div class="ml-10">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--warning));">EP</div>
+                                            <span class="font-medium">Emma Parker</span>
+                                            <span class="text-xs" style="color: oklch(var(--muted-foreground));">2 hours ago</span>
+                                        </div>
+                                        <p class="text-sm" style="color: oklch(var(--muted-foreground));">Generated weekly performance report - conversion rate up 12%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Team Chat -->
+                        <div class="team-card p-6 flex-1">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Team Chat #general</h3>
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-1 hover:bg-opacity-10 rounded">
+                                        <i data-lucide="paperclip" class="w-4 h-4"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-opacity-10 rounded">
+                                        <i data-lucide="smile" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="space-y-4 mb-4 max-h-60 overflow-y-auto">
+                                <div class="flex items-start space-x-3">
+                                    <div class="member-avatar w-8 h-8 text-xs" style="background: oklch(var(--success));">AM</div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <span class="font-medium text-sm">Alice Martinez</span>
+                                            <span class="text-xs" style="color: oklch(var(--muted-foreground));">10:23 AM</span>
+                                        </div>
+                                        <div class="chat-bubble">
+                                            <p class="text-sm">Great job on the TechStartup campaign! The AI recommendations were spot on 🎯</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3">
+                                    <div class="member-avatar w-8 h-8 text-xs" style="background: oklch(var(--primary));">JS</div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center space-x-2 mb-1">
+                                            <span class="font-medium text-sm">Jordan Smith</span>
+                                            <span class="text-xs" style="color: oklch(var(--muted-foreground));">10:25 AM</span>
+                                        </div>
+                                        <div class="chat-bubble">
+                                            <p class="text-sm">Thanks! Should we discuss the FinanceCorp situation in our 2pm meeting?</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <div class="chat-bubble own">
+                                        <p class="text-sm">Absolutely, I'll prepare the intervention recommendations</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <input type="text" placeholder="Type a message..." class="flex-1 px-3 py-2 rounded-lg border" style="background: oklch(var(--input)); border-color: oklch(var(--border)); color: oklch(var(--foreground));">
+                                <button class="p-2 rounded-lg transition-colors" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Tasks & Calendar -->
+                    <div class="space-y-6">
+                        <!-- Shared Tasks -->
+                        <div class="team-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Shared Tasks</h3>
+                                <button class="p-1 hover:bg-opacity-10 rounded">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-3 max-h-80 overflow-y-auto">
+                                <div class="task-card task-priority-high">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-medium text-sm">Review FinanceCorp Campaign</h4>
+                                        <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--primary));">JS</div>
+                                    </div>
+                                    <p class="text-xs mb-2" style="color: oklch(var(--muted-foreground));">AI flagged potential issues - needs immediate review</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">High Priority</span>
+                                        <span class="text-xs" style="color: oklch(var(--muted-foreground));">Due today</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="task-card task-priority-medium">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-medium text-sm">Update Pipeline Dashboard</h4>
+                                        <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--warning));">EP</div>
+                                    </div>
+                                    <p class="text-xs mb-2" style="color: oklch(var(--muted-foreground));">Add new performance metrics and visualizations</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">Medium</span>
+                                        <span class="text-xs" style="color: oklch(var(--muted-foreground));">Due tomorrow</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="task-card task-priority-low">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-medium text-sm">Train New AI Model</h4>
+                                        <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--info));">RC</div>
+                                    </div>
+                                    <p class="text-xs mb-2" style="color: oklch(var(--muted-foreground));">Incorporate latest candidate interaction data</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--success)); color: oklch(var(--success-foreground));">Low Priority</span>
+                                        <span class="text-xs" style="color: oklch(var(--muted-foreground));">Due next week</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="task-card task-priority-medium">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-medium text-sm">Client Check-in Calls</h4>
+                                        <div class="member-avatar w-6 h-6 text-xs" style="background: oklch(var(--success));">AM</div>
+                                    </div>
+                                    <p class="text-xs mb-2" style="color: oklch(var(--muted-foreground));">Schedule weekly touch-base with active clients</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs px-2 py-1 rounded" style="background: oklch(var(--warning)); color: oklch(var(--warning-foreground));">Medium</span>
+                                        <span class="text-xs" style="color: oklch(var(--muted-foreground));">This week</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Team Calendar -->
+                        <div class="team-card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Upcoming Events</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3 p-3 rounded-lg" style="background: oklch(var(--primary) / 0.1); border-left: 3px solid oklch(var(--primary));">
+                                    <i data-lucide="video" class="w-5 h-5" style="color: oklch(var(--primary));"></i>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-sm">Team Standup</h4>
+                                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Today, 2:00 PM</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 p-3 rounded-lg" style="background: oklch(var(--success) / 0.1); border-left: 3px solid oklch(var(--success));">
+                                    <i data-lucide="user" class="w-5 h-5" style="color: oklch(var(--success));"></i>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-sm">Client Interview</h4>
+                                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Tomorrow, 10:00 AM</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 p-3 rounded-lg" style="background: oklch(var(--warning) / 0.1); border-left: 3px solid oklch(var(--warning));">
+                                    <i data-lucide="presentation" class="w-5 h-5" style="color: oklch(var(--warning));"></i>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-sm">Weekly Review</h4>
+                                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Friday, 3:00 PM</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Stats -->
+                        <div class="team-card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Team Performance</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Campaigns Active</span>
+                                    <span class="font-bold">12</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">This Week's Hires</span>
+                                    <span class="font-bold" style="color: oklch(var(--success));">8</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Team Efficiency</span>
+                                    <span class="font-bold" style="color: oklch(var(--primary));">94%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Response Time</span>
+                                    <span class="font-bold">2.3hrs</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Add animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.team-card, .task-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Auto-scroll chat to bottom
+        const chatContainer = document.querySelector('.space-y-4.mb-4');
+        if (chatContainer) {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            const onlineCount = document.querySelector('[class*="pulse-animation"]').parentNode;
+            const count = Math.floor(Math.random() * 2) + 3; // 3-4 online
+            onlineCount.querySelector('span').textContent = `${count} Online`;
+        }, 10000);
+    </script>
+</body>
+</html>

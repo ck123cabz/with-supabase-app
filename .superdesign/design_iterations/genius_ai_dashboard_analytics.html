@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Revenue Intelligence - Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: oklch(0.0900 0 0);
+            --foreground: oklch(0.9800 0 0);
+            --card: oklch(0.1200 0 0);
+            --card-foreground: oklch(0.9800 0 0);
+            --popover: oklch(0.1200 0 0);
+            --popover-foreground: oklch(0.9800 0 0);
+            --primary: oklch(0.65 0.25 280);
+            --primary-foreground: oklch(1.0000 0 0);
+            --secondary: oklch(0.2000 0 0);
+            --secondary-foreground: oklch(0.9800 0 0);
+            --muted: oklch(0.1800 0 0);
+            --muted-foreground: oklch(0.6500 0 0);
+            --accent: oklch(0.2200 0 0);
+            --accent-foreground: oklch(0.9800 0 0);
+            --destructive: oklch(0.60 0.25 15);
+            --destructive-foreground: oklch(1.0000 0 0);
+            --border: oklch(0.2500 0 0);
+            --input: oklch(0.2500 0 0);
+            --ring: oklch(0.65 0.25 280);
+            --success: oklch(0.70 0.20 160);
+            --warning: oklch(0.60 0.25 45);
+            --info: oklch(0.65 0.25 200);
+            --sidebar: oklch(0.1000 0 0);
+            --sidebar-foreground: oklch(0.9800 0 0);
+            --sidebar-border: oklch(0.2200 0 0);
+            --sidebar-accent: oklch(0.2200 0 0);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: oklch(var(--background)) !important;
+            color: oklch(var(--foreground)) !important;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace !important;
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-collapsed {
+            width: 64px;
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+        }
+
+        .chart-container {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .metric-card {
+            background: oklch(var(--card));
+            border: 1px solid oklch(var(--border));
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-out;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-gradient-primary {
+            background: linear-gradient(135deg, oklch(0.65 0.25 280), oklch(0.70 0.20 160));
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .heatmap-cell {
+            transition: all 0.2s ease-out;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .performance-indicator {
+            height: 4px;
+            background: linear-gradient(90deg, 
+                oklch(0.60 0.25 15) 0%, 
+                oklch(0.60 0.25 45) 33%, 
+                oklch(0.70 0.20 160) 100%);
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-expanded {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 50;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Main Container -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar-transition sidebar-expanded flex flex-col" style="background: oklch(var(--sidebar)); border-right: 1px solid oklch(var(--sidebar-border));">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b" style="border-color: oklch(var(--sidebar-border));">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 ai-gradient-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="sidebar-text">
+                        <h1 class="text-lg font-bold" style="color: oklch(var(--sidebar-foreground));">GENIUS</h1>
+                        <p class="text-xs" style="color: oklch(var(--muted-foreground));">Analytics Intelligence</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- Analytics Section -->
+                <div class="space-y-1">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Analytics Overview</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors sidebar-text" style="background: oklch(var(--sidebar-accent)); color: oklch(var(--primary));">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        <span>Revenue Analytics</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        <span>Conversion Funnel</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Performance Metrics</span>
+                    </a>
+                </div>
+                
+                <!-- Reports Section -->
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">Reports</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
+                        <span>Daily Reports</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Weekly Summary</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export Data</span>
+                    </a>
+                </div>
+                
+                <!-- AI Section -->
+                <div class="space-y-1 mt-6">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider sidebar-text" style="color: oklch(var(--muted-foreground));">AI Insights</h3>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span>Pattern Recognition</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>Predictions</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-opacity-10 transition-colors sidebar-text" style="color: oklch(var(--sidebar-foreground));">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        <span>Alerts & Anomalies</span>
+                        <span class="ml-auto text-xs px-2 py-1 rounded-full" style="background: oklch(var(--destructive)); color: oklch(var(--destructive-foreground));">2</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="p-6" style="background: oklch(var(--card)); border-bottom: 1px solid oklch(var(--border));">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold gradient-text">Analytics Dashboard</h1>
+                        <p class="mt-1" style="color: oklch(var(--muted-foreground));">Real-time revenue intelligence and performance metrics</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 px-3 py-1 rounded-full" style="background: oklch(var(--success) / 0.1); color: oklch(var(--success));">
+                            <div class="w-2 h-2 rounded-full pulse-animation" style="background: oklch(var(--success));"></div>
+                            <span class="text-sm font-medium">Live Data</span>
+                        </div>
+                        <button class="flex items-center space-x-2 px-4 py-2 rounded-lg border transition-colors" style="border-color: oklch(var(--border)); color: oklch(var(--foreground));">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Key Metrics Row -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="metric-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--success) / 0.1);">
+                                <i data-lucide="dollar-sign" class="w-5 h-5" style="color: oklch(var(--success));"></i>
+                            </div>
+                            <span class="text-sm" style="color: oklch(var(--success));">+23%</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">$847,320</h3>
+                            <p class="text-sm" style="color: oklch(var(--muted-foreground));">Total Revenue</p>
+                            <div class="performance-indicator"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--primary) / 0.1);">
+                                <i data-lucide="users" class="w-5 h-5" style="color: oklch(var(--primary));"></i>
+                            </div>
+                            <span class="text-sm" style="color: oklch(var(--success));">+12%</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">1,247</h3>
+                            <p class="text-sm" style="color: oklch(var(--muted-foreground));">Active Candidates</p>
+                            <div class="w-full rounded-full h-2" style="background: oklch(var(--muted));">
+                                <div class="h-2 rounded-full" style="width: 78%; background: oklch(var(--primary));"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--warning) / 0.1);">
+                                <i data-lucide="target" class="w-5 h-5" style="color: oklch(var(--warning));"></i>
+                            </div>
+                            <span class="text-sm" style="color: oklch(var(--success));">+8%</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">84.2%</h3>
+                            <p class="text-sm" style="color: oklch(var(--muted-foreground));">Conversion Rate</p>
+                            <div class="w-full rounded-full h-2" style="background: oklch(var(--muted));">
+                                <div class="h-2 rounded-full" style="width: 84%; background: oklch(var(--warning));"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: oklch(var(--info) / 0.1);">
+                                <i data-lucide="brain" class="w-5 h-5" style="color: oklch(var(--info));"></i>
+                            </div>
+                            <span class="text-sm" style="color: oklch(var(--success));">97%</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-2xl font-bold">AI Score</h3>
+                            <p class="text-sm" style="color: oklch(var(--muted-foreground));">Prediction Accuracy</p>
+                            <div class="w-full rounded-full h-2" style="background: oklch(var(--muted));">
+                                <div class="h-2 rounded-full" style="width: 97%; background: oklch(var(--info));"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Revenue Trend Chart -->
+                    <div class="chart-container p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Revenue Trend Analysis</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-sm rounded" style="background: oklch(var(--primary)); color: oklch(var(--primary-foreground));">30D</button>
+                                <button class="px-3 py-1 text-sm rounded" style="color: oklch(var(--muted-foreground));">90D</button>
+                                <button class="px-3 py-1 text-sm rounded" style="color: oklch(var(--muted-foreground));">1Y</button>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Conversion Funnel -->
+                    <div class="chart-container p-6">
+                        <h3 class="text-lg font-semibold mb-4">Conversion Funnel</h3>
+                        <div class="space-y-4">
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm">Initial Interest</span>
+                                    <span class="text-sm font-medium">2,847</span>
+                                </div>
+                                <div class="w-full rounded-full h-3" style="background: oklch(var(--muted));">
+                                    <div class="h-3 rounded-full" style="width: 100%; background: oklch(var(--primary));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm">Application Submitted</span>
+                                    <span class="text-sm font-medium">1,923</span>
+                                </div>
+                                <div class="w-full rounded-full h-3" style="background: oklch(var(--muted));">
+                                    <div class="h-3 rounded-full" style="width: 68%; background: oklch(var(--success));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm">Interview Scheduled</span>
+                                    <span class="text-sm font-medium">1,456</span>
+                                </div>
+                                <div class="w-full rounded-full h-3" style="background: oklch(var(--muted));">
+                                    <div class="h-3 rounded-full" style="width: 51%; background: oklch(var(--warning));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm">Offer Extended</span>
+                                    <span class="text-sm font-medium">892</span>
+                                </div>
+                                <div class="w-full rounded-full h-3" style="background: oklch(var(--muted));">
+                                    <div class="h-3 rounded-full" style="width: 31%; background: oklch(var(--info));"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm">Hired</span>
+                                    <span class="text-sm font-medium">623</span>
+                                </div>
+                                <div class="w-full rounded-full h-3" style="background: oklch(var(--muted));">
+                                    <div class="h-3 rounded-full" style="width: 22%; background: oklch(var(--success));"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Campaign Heatmap -->
+                <div class="chart-container p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Campaign Performance Heatmap</h3>
+                        <div class="flex items-center space-x-2 text-sm" style="color: oklch(var(--muted-foreground));">
+                            <span>Low</span>
+                            <div class="flex space-x-1">
+                                <div class="w-3 h-3 rounded" style="background: oklch(var(--muted));"></div>
+                                <div class="w-3 h-3 rounded" style="background: oklch(var(--warning) / 0.3);"></div>
+                                <div class="w-3 h-3 rounded" style="background: oklch(var(--warning) / 0.6);"></div>
+                                <div class="w-3 h-3 rounded" style="background: oklch(var(--success) / 0.6);"></div>
+                                <div class="w-3 h-3 rounded" style="background: oklch(var(--success));"></div>
+                            </div>
+                            <span>High</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2">
+                        <!-- Week headers -->
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Mon</div>
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Tue</div>
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Wed</div>
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Thu</div>
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Fri</div>
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Sat</div>
+                        <div class="text-xs text-center py-2" style="color: oklch(var(--muted-foreground));">Sun</div>
+                        
+                        <!-- Heatmap cells -->
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--success) / 0.8);" title="Monday: 94% success rate"></div>
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--success) / 0.6);" title="Tuesday: 87% success rate"></div>
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--warning) / 0.6);" title="Wednesday: 72% success rate"></div>
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--success));" title="Thursday: 98% success rate"></div>
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--success) / 0.7);" title="Friday: 89% success rate"></div>
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--warning) / 0.3);" title="Saturday: 45% success rate"></div>
+                        <div class="heatmap-cell w-8 h-8 rounded cursor-pointer" style="background: oklch(var(--warning) / 0.2);" title="Sunday: 38% success rate"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Revenue Chart
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [120000, 150000, 180000, 210000],
+                    borderColor: 'oklch(0.65 0.25 280)',
+                    backgroundColor: 'oklch(0.65 0.25 280 / 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'oklch(0.25 0 0)'
+                        },
+                        ticks: {
+                            color: 'oklch(0.65 0 0)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'oklch(0.25 0 0)'
+                        },
+                        ticks: {
+                            color: 'oklch(0.65 0 0)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Add stagger animations on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('.metric-card, .chart-container');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    el.style.transition = 'all 0.6s ease-out';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

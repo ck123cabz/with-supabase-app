@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoinGenius - Campaign Management (Modular)</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Modular CSS -->
+    <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/campaign-cards.css">
+</head>
+<body>
+    <!-- Include Sidebar Component -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Include Header Component -->
+        <div id="header-container"></div>
+
+        <!-- Campaign Management Content -->
+        <div class="campaigns-container">
+            <div class="campaigns-grid fade-in" id="campaignsGrid">
+                <!-- Active Campaign Card -->
+                <div class="campaign-card status-active slide-up" style="animation-delay: 0ms" data-campaign-id="1">
+                    <div class="campaign-header">
+                        <div>
+                            <div class="campaign-title">TechCorp Solutions</div>
+                            <div class="campaign-subtitle">Senior Software Developer</div>
+                        </div>
+                        <div class="status-badge active">
+                            <div class="w-2 h-2 bg-current rounded-full"></div>
+                            Active
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-phase">Phase 3 of 5 - Screening</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill success" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-metrics">
+                        <div class="metric-item">
+                            <i data-lucide="users" class="metric-icon"></i>
+                            <span class="metric-value">12</span> candidates
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="calendar" class="metric-icon"></i>
+                            <span class="metric-value">3</span> interviews
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="clock" class="metric-icon"></i>
+                            <span class="metric-value">5</span> days left
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="trending-up" class="metric-icon"></i>
+                            <span class="metric-value">87%</span> match rate
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-actions">
+                        <button class="btn-campaign">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            View
+                        </button>
+                        <button class="btn-campaign primary">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            Advance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Warning Campaign Card -->
+                <div class="campaign-card status-warning slide-up" style="animation-delay: 100ms" data-campaign-id="2">
+                    <div class="campaign-header">
+                        <div>
+                            <div class="campaign-title">HealthCare Plus</div>
+                            <div class="campaign-subtitle">Registered Nurse - ICU</div>
+                        </div>
+                        <div class="status-badge warning">
+                            <div class="w-2 h-2 bg-current rounded-full"></div>
+                            Attention
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill warning" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-metrics">
+                        <div class="metric-item">
+                            <i data-lucide="users" class="metric-icon"></i>
+                            <span class="metric-value">5</span> candidates
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="calendar" class="metric-icon"></i>
+                            <span class="metric-value">1</span> interview
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="clock" class="metric-icon"></i>
+                            <span class="metric-value">12</span> days left
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="trending-down" class="metric-icon"></i>
+                            <span class="metric-value">45%</span> match rate
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-actions">
+                        <button class="btn-campaign">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            View
+                        </button>
+                        <button class="btn-campaign">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            Follow-up
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Critical Campaign Card -->
+                <div class="campaign-card status-critical slide-up" style="animation-delay: 200ms" data-campaign-id="3">
+                    <div class="campaign-header">
+                        <div>
+                            <div class="campaign-title">StartupXYZ</div>
+                            <div class="campaign-subtitle">Chief Technology Officer</div>
+                        </div>
+                        <div class="status-badge critical">
+                            <div class="w-2 h-2 bg-current rounded-full"></div>
+                            Critical
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-phase">Phase 4 of 5 - Interviews</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill critical" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-metrics">
+                        <div class="metric-item">
+                            <i data-lucide="users" class="metric-icon"></i>
+                            <span class="metric-value">2</span> candidates
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="calendar" class="metric-icon"></i>
+                            <span class="metric-value">0</span> interviews
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="clock" class="metric-icon"></i>
+                            <span class="metric-value">2</span> days left
+                        </div>
+                        <div class="metric-item">
+                            <i data-lucide="trending-down" class="metric-icon"></i>
+                            <span class="metric-value">23%</span> match rate
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-actions">
+                        <button class="btn-campaign">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            View
+                        </button>
+                        <button class="btn-campaign primary">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                            Urgent Action
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add More Campaign Placeholder -->
+                <div class="campaign-card add-new slide-up" style="animation-delay: 300ms">
+                    <div class="add-campaign-content">
+                        <i data-lucide="plus-circle" class="w-8 h-8 mx-auto mb-2" style="color: var(--muted-foreground);"></i>
+                        <div class="add-campaign-title">Add New Campaign</div>
+                        <div class="add-campaign-subtitle">Click to create a new recruitment campaign</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modular JavaScript -->
+    <script src="scripts/main.js"></script>
+    <script src="scripts/campaign-manager.js"></script>
+    
+    <!-- Component Loading Script -->
+    <script>
+        // Load HTML components
+        async function loadComponent(containerId, componentPath) {
+            try {
+                const response = await fetch(componentPath);
+                const html = await response.text();
+                document.getElementById(containerId).innerHTML = html;
+            } catch (error) {
+                console.error(`Error loading component ${componentPath}:`, error);
+            }
+        }
+
+        // Load components when DOM is ready
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadComponent('sidebar-container', 'components/sidebar.html');
+            await loadComponent('header-container', 'components/header.html');
+            
+            // Initialize icons after components are loaded
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

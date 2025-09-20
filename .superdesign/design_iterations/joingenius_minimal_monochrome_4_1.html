@@ -1,0 +1,4140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoinGenius - Intelligence Platform (Minimal Monochrome)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./joingenius_minimal_monochrome_theme_1.css">
+    <link rel="stylesheet" href="./joingenius_minimal_monochrome_theme_phase2.css">
+    <link rel="stylesheet" href="./joingenius_minimal_monochrome_theme_phase3.css">
+    <style>
+        :root {
+            /* Minimal Monochrome Theme - Inspired by Apple, Muji, and minimalist design */
+            --genius-mono-bg: var(--gg-background);             /* Almost white background */
+            --genius-mono-card: var(--gg-surface);           /* Pure white cards */
+            --genius-mono-elevated: var(--gg-surface-subtle);       /* Subtle elevated surfaces */
+            --genius-mono-border: var(--gg-outline);         /* Ultra-subtle borders */
+            --genius-text-primary: var(--gg-text-primary);        /* Near black text */
+            --genius-text-secondary: var(--gg-text-secondary);      /* Dark gray text */
+            --genius-text-muted: var(--gg-text-muted);          /* Medium gray text */
+            --genius-text-subtle: var(--gg-text-soft);         /* Light gray text */
+            
+            /* Minimal accent colors - very subtle */
+            --genius-accent-charcoal: var(--gg-accent-strong);     /* Primary charcoal */
+            --genius-accent-slate: var(--gg-text-secondary);        /* Subtle blue-gray */
+            --genius-accent-sage: var(--gg-success);         /* Muted green-gray */
+            --genius-accent-warm: var(--gg-warning);         /* Warm gray */
+            --genius-accent-cool: var(--gg-text-secondary);         /* Cool gray */
+            --genius-accent-neutral: var(--gg-text-secondary);      /* Pure neutral */
+            
+            /* Theme Variables mapped to monochrome palette */
+            --background: var(--genius-mono-bg);
+            --foreground: var(--genius-text-primary);
+            --card: var(--genius-mono-card);
+            --card-foreground: var(--genius-text-primary);
+            --primary: var(--genius-accent-charcoal);
+            --primary-foreground: white;
+            --secondary: var(--genius-mono-elevated);
+            --secondary-foreground: var(--genius-text-primary);
+            --muted: var(--genius-mono-elevated);
+            --muted-foreground: var(--genius-text-muted);
+            --accent: var(--genius-mono-elevated);
+            --accent-foreground: var(--genius-text-primary);
+            --border: var(--genius-mono-border);
+            --success: var(--genius-accent-sage);
+            --success-foreground: white;
+            --warning: var(--genius-accent-warm);
+            --warning-foreground: white;
+            --destructive: var(--genius-text-secondary);
+            --destructive-foreground: white;
+            
+            /* Campaign Status Colors - Subtle but distinct */
+            --status-active: var(--gg-success);
+            --status-active-bg: rgba(92, 111, 92, 0.12);
+            --status-warning: var(--gg-warning);
+            --status-warning-bg: rgba(138, 115, 94, 0.12);
+            --status-critical: var(--gg-critical);
+            --status-critical-bg: rgba(134, 75, 58, 0.12);
+            --status-completed: var(--gg-text-secondary);
+            --status-completed-bg: rgba(47, 47, 44, 0.08);
+            --status-paused: var(--gg-text-soft);
+            --status-paused-bg: rgba(47, 47, 44, 0.06);
+            
+            /* Campaign Progress Colors */
+            --progress-bg: var(--gg-accent-ghost);
+            --progress-fill: var(--gg-accent-strong);
+            --progress-critical: var(--status-critical);
+            --progress-warning: var(--status-warning);
+            --progress-success: var(--status-active);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif !important;
+            background: var(--background) !important;
+            color: var(--foreground) !important;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+
+        .sidebar-expanded {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+        }
+
+        .genius-logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-item {
+            justify-content: space-between;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: all 0.15s ease-out;
+            color: var(--muted-foreground);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .nav-item:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .nav-item-label {
+            flex: 1;
+            color: inherit;
+        }
+
+        .nav-item-meta {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            background: rgba(47, 47, 44, 0.08);
+            padding: 4px 8px;
+            border-radius: 999px;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            font-weight: 500;
+        }
+
+        .nav-item.active .nav-item-meta {
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--primary-foreground);
+        }
+
+        .nav-context {
+            padding: 0 24px 0 24px;
+        }
+
+        .nav-context-card {
+            border: 1px solid var(--gg-outline);
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: var(--gg-shadow-sm);
+        }
+
+        .nav-context-label {
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            color: var(--gg-text-soft);
+        }
+
+        .nav-context-metric {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gg-text-primary);
+        }
+
+        .nav-context-subtitle {
+            font-size: 13px;
+            color: var(--gg-text-muted);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            font-weight: 500;
+        }
+
+        .nav-item.active .nav-item-meta {
+            background: rgba(255, 255, 255, 0.18);
+            color: var(--primary-foreground);
+        }
+
+        .nav-item.active { 
+            background: var(--primary);
+            color: var(--primary-foreground);
+            font-weight: 500;
+        }
+
+        .view-container {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .view-container.active {
+            display: flex;
+            flex-direction: column;
+            gap: var(--gg-gap-lg);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common Card Styles */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease-out;
+        }
+
+        .card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease-out;
+            position: relative;
+        }
+
+        .metric-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .metric-card.success::before {
+            background: var(--success);
+        }
+
+        .metric-card.warning::before {
+            background: var(--warning);
+        }
+
+        .metric-card.secondary::before {
+            background: var(--genius-accent-slate);
+        }
+
+        /* Campaign Cards */
+        .campaign-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease-out;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .campaign-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .campaign-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .campaign-card.status-warning::before {
+            background: var(--warning);
+        }
+
+        .campaign-card.status-critical::before {
+            background: var(--destructive);
+        }
+
+        .campaign-card.status-success::before {
+            background: var(--success);
+        }
+
+        .campaign-card.status-completed::before {
+            background: var(--genius-accent-slate);
+        }
+
+        .campaign-card.status-paused::before {
+            background: var(--muted-foreground);
+        }
+
+        /* Pipeline Cards */
+        .candidate-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .candidate-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .pipeline-column {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            min-height: 500px;
+        }
+
+        /* AI Components */
+        .ai-insight-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.15s ease-out;
+            position: relative;
+        }
+
+        .ai-insight-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .ai-insight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--primary);
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: var(--success);
+        }
+
+        .status-warning {
+            background: var(--warning);
+        }
+
+        .status-critical {
+            background: var(--destructive);
+        }
+
+        .status-completed {
+            background: var(--genius-accent-slate);
+        }
+
+        .status-paused {
+            background: var(--muted-foreground);
+        }
+
+        .status-text-success {
+            color: var(--success);
+        }
+
+        .status-text-warning {
+            color: var(--warning);
+        }
+
+        .status-text-critical {
+            color: var(--destructive);
+        }
+
+        .status-text-completed {
+            color: var(--genius-accent-slate);
+        }
+
+        .status-text-paused {
+            color: var(--muted-foreground);
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            margin: 12px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 3px;
+            transition: width 800ms ease-out;
+        }
+
+        .progress-fill.success {
+            background: var(--success);
+        }
+
+        .progress-fill.warning {
+            background: var(--warning);
+        }
+
+        .progress-fill.critical {
+            background: var(--destructive);
+        }
+
+        /* Buttons - Minimal style */
+        .btn-primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--genius-text-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--secondary-foreground);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--genius-mono-elevated);
+            border-color: var(--genius-text-subtle);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 19px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .view-toggle-group {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            overflow: hidden;
+        }
+
+        .view-toggle-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+        }
+
+        .view-toggle-button + .view-toggle-button {
+            border-left: 1px solid var(--border);
+        }
+
+        .view-toggle-button:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .view-toggle-button.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .campaign-card-body {
+            flex: 1 1 auto;
+        }
+
+        .campaign-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .campaign-card-actions .btn-primary,
+        .campaign-card-actions .btn-secondary {
+            flex: 1 1 auto;
+        }
+
+        .campaigns-grid.list-view {
+            grid-template-columns: 1fr !important;
+        }
+
+        @media (min-width: 1024px) {
+            .campaigns-grid.list-view .campaign-card {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 24px;
+            }
+
+            .campaigns-grid.list-view .campaign-card-body {
+                padding-right: 1.5rem;
+            }
+
+            .campaigns-grid.list-view .campaign-card-actions {
+                margin-top: 0;
+                flex-direction: column;
+                width: 220px;
+            }
+
+            .campaigns-grid.list-view .campaign-card-actions .btn-primary,
+            .campaigns-grid.list-view .campaign-card-actions .btn-secondary {
+                width: 100%;
+            }
+        }
+
+        /* Avatars and Icons */
+        .candidate-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-weight: 500;
+            font-size: 11px;
+        }
+
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-icon.charcoal {
+            background: rgba(45, 45, 45, 0.08);
+            color: var(--primary);
+        }
+
+        .metric-icon.sage {
+            background: rgba(107, 114, 128, 0.08);
+            color: var(--success);
+        }
+
+        .metric-icon.warm {
+            background: rgba(120, 113, 108, 0.08);
+            color: var(--warning);
+        }
+
+        .metric-icon.slate {
+            background: rgba(100, 116, 139, 0.08);
+            color: var(--genius-accent-slate);
+        }
+
+        /* Performance Gauges */
+        .performance-gauge {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 6;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-in-out;
+        }
+
+        .gauge-success {
+            stroke: var(--success);
+        }
+
+        .gauge-warning {
+            stroke: var(--warning);
+        }
+
+        .gauge-critical {
+            stroke: var(--destructive);
+        }
+
+        /* Animations - Minimal */
+        .pulse-animation {
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .subtle-shadow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--muted);
+            color: var(--muted-foreground);
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* View-specific styles */
+        .metric-value {
+            font-size: 2.25rem;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--foreground);
+        }
+
+        .ai-confidence-high {
+            background: var(--success);
+        }
+
+        .ai-confidence-medium {
+            background: var(--warning);
+        }
+
+        .ai-confidence-low {
+            background: var(--destructive);
+        }
+
+        /* Minimal specific header styling */
+        .genius-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Minimal specific main content area */
+        .genius-content {
+            background: var(--background);
+            padding: 48px 48px 64px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* Special minimal effects */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .minimal-glow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--genius-accent-slate));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Typography refinements */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .text-sm {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .text-xs {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        /* Spacing refinements */
+        .space-y-1 > * + * {
+            margin-top: 0.25rem;
+        }
+
+        .space-y-2 > * + * {
+            margin-top: 0.5rem;
+        }
+
+        .space-y-3 > * + * {
+            margin-top: 0.75rem;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+
+        .space-y-6 > * + * {
+            margin-top: 1.5rem;
+        }
+
+        /* Minimal hover states */
+        .hover-lift:hover {
+            transform: translateY(-1px);
+        }
+
+        .hover-fade:hover {
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 24px 24px 16px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px 24px 24px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--foreground);
+            transition: all 0.15s ease-out;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(45, 45, 45, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--foreground);
+            transition: all 0.15s ease-out;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(45, 45, 45, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--foreground);
+            resize: vertical;
+            min-height: 80px;
+            transition: all 0.15s ease-out;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(45, 45, 45, 0.1);
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.15s ease-out;
+        }
+
+        .btn-close:hover {
+            color: var(--foreground);
+            background: var(--muted);
+        }
+
+        .settings-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .settings-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--foreground);
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .settings-item-info {
+            flex: 1;
+        }
+
+        .settings-item-title {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .settings-item-description {
+            font-size: 13px;
+            color: var(--muted-foreground);
+            margin-top: 2px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--muted);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease-out;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.15s ease-out;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        .notification-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        /* Quick Actions Styles */
+        .command-palette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 15vh;
+            z-index: 1100;
+        }
+
+        .command-palette.active {
+            display: flex;
+        }
+
+        .command-palette-content {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        .command-search {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            font-size: 16px;
+            background: transparent;
+            color: var(--foreground);
+            outline: none;
+        }
+
+        .command-search::placeholder {
+            color: var(--muted-foreground);
+        }
+
+        .command-results {
+            max-height: 400px;
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .command-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+        }
+
+        .command-item:hover,
+        .command-item.selected {
+            background: var(--muted);
+        }
+
+        .command-item-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--muted-foreground);
+        }
+
+        .command-item-content {
+            flex: 1;
+        }
+
+        .command-item-title {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--foreground);
+        }
+
+        .command-item-subtitle {
+            font-size: 12px;
+            color: var(--muted-foreground);
+        }
+
+        .command-item-shortcut {
+            font-size: 11px;
+            color: var(--muted-foreground);
+            background: var(--muted);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Recent Actions */
+        .recent-actions {
+            margin-top: 20px;
+        }
+
+        .recent-actions-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .recent-action-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            margin-bottom: 4px;
+        }
+
+        .recent-action-item:hover {
+            background: var(--muted);
+        }
+
+        .recent-action-time {
+            font-size: 10px;
+            color: var(--muted-foreground);
+            margin-left: auto;
+        }
+
+        /* Header Quick Actions Dropdown */
+        .header-quick-actions-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 280px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease-out;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .header-quick-actions-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .quick-actions-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quick-actions-section:last-child {
+            border-bottom: none;
+        }
+
+        .quick-actions-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .header-quick-action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            margin-bottom: 2px;
+        }
+
+        .header-quick-action-item:hover {
+            background: var(--muted);
+        }
+
+        .header-quick-action-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .header-quick-action-item span:first-of-type {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--foreground);
+        }
+
+        .header-shortcut {
+            font-size: 10px;
+            color: var(--muted-foreground);
+            background: var(--muted);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .header-quick-action-item i {
+            color: var(--muted-foreground);
+            flex-shrink: 0;
+        }
+
+        /* Header button active state */
+        .btn-primary.active {
+            background: var(--genius-text-primary);
+        }
+
+        .btn-primary.active .chevron-down {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown arrow animation */
+        .chevron-down {
+            transition: transform 0.2s ease-out;
+        }
+
+        .chevron-down.rotated {
+            transform: rotate(180deg);
+        }
+
+        /* Enhanced Campaign Management Styles */
+        
+        /* Enhanced View Toggle */
+        .view-toggle {
+            display: flex;
+            background: var(--muted);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-toggle-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            background: transparent;
+            color: var(--muted-foreground);
+            border: none;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-toggle-btn.active,
+        .view-toggle-btn:hover {
+            background: var(--card);
+            color: var(--foreground);
+            box-shadow: 0 1px 2px oklch(0 0 0 / 0.1);
+        }
+
+        /* Enhanced Search Input */
+        .search-container {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-foreground);
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding: 10px 12px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 14px;
+            width: 250px;
+            transition: all 150ms ease-out;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--ring);
+            box-shadow: 0 0 0 2px var(--ring);
+        }
+
+        /* Enhanced Filter Controls */
+        .filter-controls {
+            padding: 20px 0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 13px;
+            cursor: pointer;
+            min-width: 120px;
+            transition: all 150ms ease-out;
+        }
+
+        .filter-dropdown:hover {
+            border-color: oklch(0.8500 0 0);
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: var(--ring);
+            box-shadow: 0 0 0 2px var(--ring);
+        }
+
+        /* Campaigns Container */
+        .campaigns-container {
+            padding: 32px;
+        }
+
+        /* Enhanced Campaigns Grid */
+        .campaigns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        /* Enhanced Campaign Card Headers */
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .campaign-title {
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--foreground);
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+
+        .campaign-subtitle {
+            font-size: 14px;
+            color: var(--muted-foreground);
+            font-weight: 500;
+        }
+
+        .campaign-phase {
+            font-size: 13px;
+            color: var(--muted-foreground);
+            font-weight: 500;
+            text-align: right;
+            margin-bottom: 12px;
+        }
+
+        /* Enhanced Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.active {
+            background: var(--status-active-bg, oklch(0.9800 0.0300 142));
+            color: var(--status-active, oklch(0.6500 0.1500 142));
+        }
+
+        .status-badge.warning {
+            background: var(--status-warning-bg, oklch(0.9800 0.0400 85));
+            color: var(--status-warning, oklch(0.6800 0.1800 85));
+        }
+
+        .status-badge.critical {
+            background: var(--status-critical-bg, oklch(0.9800 0.0350 25));
+            color: var(--status-critical, oklch(0.6200 0.1600 25));
+        }
+
+        .status-badge.completed {
+            background: var(--status-completed-bg, oklch(0.9800 0.0200 260));
+            color: var(--status-completed, oklch(0.5800 0.0800 260));
+        }
+
+        /* Enhanced Progress Container */
+        .progress-container {
+            margin: 12px 0;
+        }
+
+        /* Enhanced Campaign Metrics */
+        .campaign-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .metric-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: var(--muted-foreground);
+        }
+
+        .metric-icon {
+            width: 14px !important;
+            height: 14px !important;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: var(--foreground);
+            font-size: 16px;
+        }
+
+        /* Enhanced Campaign Actions */
+        .campaign-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid oklch(0.9500 0 0);
+        }
+
+        .btn-campaign {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--foreground);
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-campaign:hover {
+            background: var(--hover-bg, oklch(0.9850 0 0));
+            border-color: oklch(0.8500 0 0);
+            transform: translateY(-1px);
+        }
+
+        .btn-campaign.primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .btn-campaign.primary:hover {
+            background: oklch(0.1500 0 0);
+        }
+
+        /* Enhanced Status-based Campaign Card Styles */
+        .campaign-card.status-active::before {
+            background: var(--status-active, oklch(0.6500 0.1500 142));
+        }
+        .campaign-card.status-active {
+            background: var(--status-active-bg, oklch(0.9800 0.0300 142));
+        }
+
+        .campaign-card.status-warning::before {
+            background: var(--status-warning, oklch(0.6800 0.1800 85));
+        }
+        .campaign-card.status-warning {
+            background: var(--status-warning-bg, oklch(0.9800 0.0400 85));
+        }
+
+        .campaign-card.status-critical::before {
+            background: var(--status-critical, oklch(0.6200 0.1600 25));
+        }
+        .campaign-card.status-critical {
+            background: var(--status-critical-bg, oklch(0.9800 0.0350 25));
+        }
+
+        .campaign-card.status-completed::before {
+            background: var(--status-completed, oklch(0.5800 0.0800 260));
+        }
+        .campaign-card.status-completed {
+            background: var(--status-completed-bg, oklch(0.9800 0.0200 260));
+        }
+
+        .campaign-card.status-paused::before {
+            background: var(--status-paused, oklch(0.6000 0.0500 0));
+        }
+        .campaign-card.status-paused {
+            background: var(--status-paused-bg, oklch(0.9600 0.0100 0));
+        }
+
+        /* Enhanced Progress Fill Colors */
+        .progress-fill.critical {
+            background: var(--progress-critical, var(--status-critical, oklch(0.6200 0.1600 25)));
+        }
+
+        .progress-fill.warning {
+            background: var(--progress-warning, var(--status-warning, oklch(0.6800 0.1800 85)));
+        }
+
+        .progress-fill.success {
+            background: var(--progress-success, var(--status-active, oklch(0.6500 0.1500 142)));
+        }
+
+        /* Enhanced Animations */
+        .fade-in {
+            animation: fadeIn 300ms ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 400ms ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 200ms ease-out;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        @keyframes scaleIn {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+        }
+
+        /* Status Pulse Animation for Critical Items */
+        .status-critical .status-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Responsive Design for Campaign Management */
+        @media (min-width: 1200px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .campaigns-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .campaigns-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .campaign-card {
+                padding: 16px;
+            }
+            
+            .filter-controls {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+            /* Superdesign refinement overrides */
+        .genius-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--gg-outline);
+            backdrop-filter: blur(6px);
+        }
+
+        .genius-sidebar {
+            background: var(--card);
+            border-right: 1px solid var(--gg-outline);
+        }
+
+        .genius-content > section,
+        .view-container > .card,
+        .view-container > .grid > .card {
+            border-radius: var(--gg-radius-lg);
+            border-color: var(--gg-outline);
+        }
+
+        .metric-card,
+        .insight-card,
+        .campaign-card,
+        .ai-insight-card,
+        .candidate-card,
+        .activity-entry {
+            border-radius: var(--gg-radius-md);
+            border-color: var(--gg-outline);
+            background: var(--gg-surface);
+            box-shadow: var(--gg-shadow-sm);
+            transition: transform var(--gg-transition), box-shadow var(--gg-transition), border-color var(--gg-transition);
+        }
+
+        .metric-card:hover,
+        .insight-card:hover,
+        .campaign-card:hover,
+        .ai-insight-card:hover,
+        .candidate-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--gg-shadow-md);
+            border-color: rgba(47, 47, 44, 0.14);
+        }
+
+        .activity-entry:hover {
+            transform: translateX(4px);
+            box-shadow: var(--gg-shadow-sm);
+        }
+
+        .data-table tbody tr {
+            transition: background var(--gg-transition), transform var(--gg-transition);
+        }
+
+        .data-table tbody tr:hover {
+            transform: translateY(-1px);
+        }
+
+        .table-toolbar {
+            gap: 16px;
+        }
+
+        .table-toolbar .search-input {
+            min-width: 220px;
+        }
+
+        .campaign-card.status-active::before,
+        .campaign-card.status-warning::before,
+        .campaign-card.status-critical::before,
+        .campaign-card.status-completed::before,
+        .campaign-card.status-paused::before {
+            height: 3px;
+        }
+
+        .campaign-card.status-active::before {
+            background: var(--status-active);
+        }
+
+        .campaign-card.status-warning::before {
+            background: var(--status-warning);
+        }
+
+        .campaign-card.status-critical::before {
+            background: var(--status-critical);
+        }
+
+        .campaign-card.status-completed::before {
+            background: var(--status-completed);
+        }
+
+        .campaign-card.status-paused::before {
+            background: var(--status-paused);
+        }
+
+        .glass-effect {
+            border-color: var(--gg-outline) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .ai-insight-card .btn-primary,
+        .ai-insight-card .btn-secondary,
+        .ai-insight-card .btn-outline {
+            width: 100%;
+        }
+
+        .ai-confidence-high {
+            background: var(--status-active);
+        }
+
+        .ai-confidence-medium {
+            background: var(--status-warning);
+        }
+
+        .ai-confidence-low {
+            background: var(--status-critical);
+        }
+
+          @media (max-width: 960px) {
+            .genius-content {
+                padding: 32px 24px 48px;
+                gap: 24px;
+            }
+        }
+
+          @media (max-width: 720px) {
+            .genius-content {
+                padding: 24px 18px 40px;
+                gap: 20px;
+            }
+
+            .table-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .table-toolbar .search-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar-expanded flex flex-col">
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b" style="border-color: var(--border);">
+                <div class="flex items-center space-x-3">
+                    <div class="genius-logo minimal-glow">G</div>
+                    <div>
+                        <h1 class="text-lg font-semibold" style="color: var(--foreground);">JoinGenius</h1>
+                        <p class="text-xs" style="color: var(--muted-foreground);">Intelligence Platform</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- Main Views -->
+                                <div class="space-y-1">
+                    <h3 class="text-xs font-medium uppercase tracking-wide px-4 mb-3" style="color: var(--muted-foreground);">Intelligence Views</h3>
+                    
+                    <div class="nav-item active" onclick="switchView('ai-intelligence')">
+                        <i data-lucide="brain" class="w-4 h-4"></i>
+                        <span class="nav-item-label">AI Intelligence Center</span>
+                        <span class="nav-item-meta">2 new</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('performance')">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span class="nav-item-label">Performance Monitoring</span>
+                        <span class="nav-item-meta">Updated 15m ago</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('pipeline')">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span class="nav-item-label">Candidate Pipeline</span>
+                        <span class="nav-item-meta">42 candidates</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('campaigns')">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span class="nav-item-label">Campaign Management</span>
+                        <span class="nav-item-meta">12 active</span>
+                    </div>
+                    
+                    <div class="nav-item" onclick="switchView('analytics')">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span class="nav-item-label">Analytics Dashboard</span>
+                        <span class="nav-item-meta">Forecast ready</span>
+                    </div>
+                </div>
+                
+                                <!-- Context Snapshots -->
+                <div class="nav-context mt-8 space-y-3">
+                    <div class="nav-context-card">
+                        <div class="nav-context-label">Today</div>
+                        <div class="nav-context-metric">12 active campaigns</div>
+                        <p class="nav-context-subtitle">3 need follow-up in the next 24h</p>
+                    </div>
+                    <div class="nav-context-card">
+                        <div class="nav-context-label">Pipeline health</div>
+                        <div class="nav-context-metric">89% on target</div>
+                        <p class="nav-context-subtitle">2 lanes trending behind SLA</p>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Dynamic Header -->
+            <header id="main-header" class="genius-header">
+                <div class="workspace-header">
+                    <div class="workspace-breadcrumbs">
+                        <span class="workspace-breadcrumb">Command Center</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3 opacity-60"></i>
+                        <span class="workspace-breadcrumb-current" id="workspace-breadcrumb">AI Intelligence</span>
+                    </div>
+                    <div class="workspace-headline">
+                        <div class="workspace-title-group">
+                            <h1 id="view-title" class="workspace-title">AI Intelligence Center</h1>
+                            <p id="view-subtitle" class="workspace-subtitle">Advanced pattern recognition and predictive analytics</p>
+                        </div>
+                        <div class="workspace-meta">
+                            <div class="workspace-meta-pill">
+                                <i data-lucide="clock" class="w-3 h-3"></i>
+                                <span id="view-updated">Updated 2 minutes ago</span>
+                            </div>
+                            <div class="workspace-meta-pill live">
+                                <div class="pulse-dot"></div>
+                                <span>Live data</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="workspace-highlights">
+                        <div class="workspace-highlight-card">
+                            <span class="workspace-highlight-label">Focus</span>
+                            <span class="workspace-highlight-value">Candidate quality</span>
+                            <p class="workspace-highlight-subtext">Top recommendations curated for this view</p>
+                        </div>
+                        <div class="workspace-highlight-card">
+                            <span class="workspace-highlight-label">Next milestone</span>
+                            <span class="workspace-highlight-value">Screen 8 leads today</span>
+                            <p class="workspace-highlight-subtext">Pipeline pacing at 92% of weekly target</p>
+                        </div>
+                        
+                    </div>
+                    <div class="action-toolbar">
+                        <div class="action-toolbar-group">
+                            <button type="button" class="primary-action-button" onclick="openNewCampaignModal()">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Create campaign</span>
+                            </button>
+                            <button type="button" class="btn-outline flex items-center space-x-2 hover-lift" onclick="refreshWorkspace()">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                <span>Refresh view</span>
+                            </button>
+                        </div>
+                        <div class="action-toolbar-group">
+                            <button type="button" class="btn-outline flex items-center space-x-2 hover-lift" onclick="openCommandPalette()">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                                <span>Search &amp; jump</span>
+                            </button>
+                            <div class="command-hub">
+                                <button type="button" id="commandHubTrigger" class="command-hub-trigger" onclick="toggleCommandHub(event)">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    <span>Command hub</span>
+                                    <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                                </button>
+                                <div class="command-hub-menu" id="commandHubMenu">
+                                    <div class="command-hub-section">
+                                        <div class="command-hub-title">Priority actions</div>
+                                        <button type="button" class="command-hub-item" onclick="openNewCampaignModal()">
+                                            <span class="command-hub-item-label">
+                                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                                <span>Launch new campaign</span>
+                                            </span>
+                                            <span class="command-hub-shortcut">Ctrl+N</span>
+                                        </button>
+                                        <button type="button" class="command-hub-item" onclick="switchView('pipeline')">
+                                            <span class="command-hub-item-label">
+                                                <i data-lucide="users" class="w-4 h-4"></i>
+                                                <span>Review candidate pipeline</span>
+                                            </span>
+                                            <span class="command-hub-shortcut">Alt+3</span>
+                                        </button>
+                                        <button type="button" class="command-hub-item" onclick="switchView('performance')">
+                                            <span class="command-hub-item-label">
+                                                <i data-lucide="activity" class="w-4 h-4"></i>
+                                                <span>Inspect performance health</span>
+                                            </span>
+                                            <span class="command-hub-shortcut">Alt+2</span>
+                                        </button>
+                                    </div>
+                                    <div class="command-hub-section">
+                                        <div class="command-hub-title">More options</div>
+                                        <button type="button" class="command-hub-item" onclick="exportReport()">
+                                            <span class="command-hub-item-label">
+                                                <i data-lucide="download" class="w-4 h-4"></i>
+                                                <span>Export current report</span>
+                                            </span>
+                                            <span class="command-hub-shortcut">Ctrl+E</span>
+                                        </button>
+                                        <button type="button" class="command-hub-item" onclick="openCommandPalette()">
+                                            <span class="command-hub-item-label">
+                                                <i data-lucide="command" class="w-4 h-4"></i>
+                                                <span>Open full palette</span>
+                                            </span>
+                                            <span class="command-hub-shortcut">Ctrl+K</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-shelf">
+                        <button type="button" class="action-chip action-chip-primary" onclick="switchView('pipeline')">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="timeline" class="w-4 h-4"></i>
+                                <span>Pipeline focus</span>
+                            </span>
+                            <span class="command-hub-shortcut">3 lanes lagging</span>
+                        </button>
+                        <button type="button" class="action-chip" onclick="switchView('campaigns')">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="target" class="w-4 h-4"></i>
+                                <span>Campaign status</span>
+                            </span>
+                            <span class="command-hub-shortcut">5 active</span>
+                        </button>
+                        <button type="button" class="action-chip" onclick="switchView('analytics')">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="chart-pie" class="w-4 h-4"></i>
+                                <span>Insights &amp; forecasts</span>
+                            </span>
+                            <span class="command-hub-shortcut">Live</span>
+                        </button>
+                    </div>
+
+                </div>
+            </header>
+            <!-- View Content -->
+            <main class="flex-1 overflow-y-auto p-6 genius-content">
+                <div class="contextual-layout">
+                    <div class="view-stack">
+                        
+                <!-- AI Intelligence Center View -->
+                <div id="ai-intelligence" class="view-container active">
+                    <section class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)_260px] gap-6 mb-6">
+                        <aside class="alert-rail">
+                            <div class="alert-card" data-variant="critical">
+                                <div class="alert-card-meta">
+                                    <span>Critical</span>
+                                    <span>Now</span>
+                                </div>
+                                <div class="alert-card-title">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                                    Fill interview feedback
+                                </div>
+                                <p class="text-xs" style="color: var(--gg-text-muted);">Three candidates stuck in interview for 36h without notes.</p>
+                                <button class="btn-primary text-xs w-max" onclick="switchView('pipeline')">Open pipeline</button>
+                            </div>
+                            <div class="alert-card" data-variant="warning">
+                                <div class="alert-card-meta">
+                                    <span>Warning</span>
+                                    <span>1h ago</span>
+                                </div>
+                                <div class="alert-card-title">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>
+                                    Offer aging risk
+                                </div>
+                                <p class="text-xs" style="color: var(--gg-text-muted);">FinanceCorp offer expires in 18h. Prepare revision plan.</p>
+                                <button class="btn-outline text-xs w-max" onclick="switchView('campaigns')">Review offer</button>
+                            </div>
+                            <div class="alert-card" data-variant="info">
+                                <div class="alert-card-meta">
+                                    <span>Watchlist</span>
+                                    <span>Today</span>
+                                </div>
+                                <div class="alert-card-title">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    Emerging skill trend
+                                </div>
+                                <p class="text-xs" style="color: var(--gg-text-muted);">AI-safety candidates responding better to flexible hours.</p>
+                                <button class="btn-outline text-xs w-max" onclick="openCommandPalette()">Open palette</button>
+                            </div>
+                        </aside>
+                        
+                        <div class="flex flex-col gap-6">
+                            <div class="insight-narrative">
+                                <div class="insight-story">
+                                    <div class="flex items-center justify-between">
+                                        <h2 class="text-lg font-semibold">AI narrative &mdash; Campaign health</h2>
+                                        <span class="text-xs uppercase tracking-[0.14em]" style="color: var(--gg-text-soft);">Confidence 94%</span>
+                                    </div>
+                                    <p class="text-sm leading-relaxed" style="color: var(--gg-text-muted);">TechStartup Inc is trending ahead of forecast after the last sourcing push. Two candidates are within offer range once interview feedback lands. Weekend conversion dip persists for FinanceCorp, projected to widen by 12% unless intervention executes.</p>
+                                    <div class="insight-why">
+                                        <h3 class="text-xs font-semibold uppercase tracking-[0.14em] mb-2" style="color: var(--gg-text-secondary);">Why recommended</h3>
+                                        <ul class="space-y-2 text-xs" style="color: var(--gg-text-muted);">
+                                            <li>Candidate response latency increased 36% after 24h without recruiter follow-up.</li>
+                                            <li>Offer turnaround time exceeds SLA by 1.6 days for FinanceCorp role.</li>
+                                            <li>Matching scores improved 18% when flexible-hybrid perk mentioned.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="trust-badges">
+                                        <span class="trust-badge"><i data-lucide="shield-check" class="w-4 h-4"></i> Model v7 verified</span>
+                                        <span class="trust-badge"><i data-lucide="database" class="w-4 h-4"></i> Live ATS data</span>
+                                        <span class="trust-badge"><i data-lucide="brain" class="w-4 h-4"></i> Confidence 94%</span>
+                                    </div>
+                                </div>
+                                <div class="quick-picks">
+                                    <button class="quick-pick-card" onclick="switchView('performance')">
+                                        <span class="text-xs uppercase tracking-[0.12em]" style="color: var(--gg-text-soft);">Template</span>
+                                        <span class="text-sm font-medium">Share weekly digest</span>
+                                        <span class="text-xs" style="color: var(--gg-text-muted);">Send auto-summary to leadership</span>
+                                    </button>
+                                    <button class="quick-pick-card" onclick="openCommandPalette()">
+                                        <span class="text-xs uppercase tracking-[0.12em]" style="color: var(--gg-text-soft);">Automation</span>
+                                        <span class="text-sm font-medium">Activate nurture flow</span>
+                                        <span class="text-xs" style="color: var(--gg-text-muted);">Re-engage passive candidates</span>
+                                    </button>
+                                    <button class="quick-pick-card" onclick="switchView('pipeline')">
+                                        <span class="text-xs uppercase tracking-[0.12em]" style="color: var(--gg-text-soft);">Insight</span>
+                                        <span class="text-sm font-medium">See interview readiness</span>
+                                        <span class="text-xs" style="color: var(--gg-text-muted);">Breakdown by stage</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="action-canvas">
+                                <div class="action-checklist">
+                                    <h3 class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--gg-text-soft);">Action steps</h3>
+                                    <div class="action-step" data-state="done">
+                                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                        <div>
+                                            <p class="text-sm font-medium">Sync candidate slate</p>
+                                            <p class="text-xs" style="color: var(--gg-text-muted);">AI completed resume enrichment</p>
+                                        </div>
+                                    </div>
+                                    <div class="action-step">
+                                        <i data-lucide="square" class="w-5 h-5"></i>
+                                        <div>
+                                            <p class="text-sm font-medium">Collect interview feedback</p>
+                                            <p class="text-xs" style="color: var(--gg-text-muted);">Assign reviewers for 3 pending loops</p>
+                                        </div>
+                                        <div class="automation-chips">
+                                            <button class="automation-chip" onclick="showNotification('Reminder sent to interviewers.', 'success')">Smart remind</button>
+                                            <button class="automation-chip" onclick="showNotification('Prep pack shared.', 'info')">Send prep kit</button>
+                                        </div>
+                                    </div>
+                                    <div class="action-step">
+                                        <i data-lucide="square" class="w-5 h-5"></i>
+                                        <div>
+                                            <p class="text-sm font-medium">Counter FinanceCorp offer</p>
+                                            <p class="text-xs" style="color: var(--gg-text-muted);">Propose flexible-hybrid perk + sign-on</p>
+                                        </div>
+                                        <div class="automation-chips">
+                                            <button class="automation-chip" onclick="openCommandPalette()">Draft counter</button>
+                                            <button class="automation-chip" onclick="showNotification('Comp committee notified.', 'info')">Notify comp team</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="impact-tracker">
+                                    <h3 class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--gg-text-soft);">Impact & progress</h3>
+                                    <div class="impact-metric">
+                                        <div>
+                                            <p class="text-sm font-medium">Time-to-feedback</p>
+                                            <p class="text-xs" style="color: var(--gg-text-muted);">Current 18h (target 12h)</p>
+                                        </div>
+                                        <span class="delta-down">-32%</span>
+                                    </div>
+                                    <div class="impact-metric">
+                                        <div>
+                                            <p class="text-sm font-medium">Offer acceptance</p>
+                                            <p class="text-xs" style="color: var(--gg-text-muted);">Rolling 30-day trend</p>
+                                        </div>
+                                        <span class="delta-up">+8%</span>
+                                    </div>
+                                    <div class="impact-metric">
+                                        <div>
+                                            <p class="text-sm font-medium">Forecast quality</p>
+                                            <p class="text-xs" style="color: var(--gg-text-muted);">Variance 3.2% vs goal ≤5%</p>
+                                        </div>
+                                        <span class="delta-up">+2%</span>
+                                    </div>
+                                    <div class="milestone-flag"><i data-lucide="flag" class="w-4 h-4"></i>Next milestone: secure FinanceCorp hire by Friday.</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="hidden lg:flex flex-col gap-3">
+                            <div class="quick-pick-card" onclick="openCommandPalette()">
+                                <span class="text-xs uppercase tracking-[0.12em]" style="color: var(--gg-text-soft);">Assistant</span>
+                                <span class="text-sm font-medium">Ask JoinGenius</span>
+                                <span class="text-xs" style="color: var(--gg-text-muted);">Get AI rationale or draft outreach</span>
+                            </div>
+                            <div class="quick-pick-card" onclick="showNotification('Scenario analysis queued.', 'info')">
+                                <span class="text-xs uppercase tracking-[0.12em]" style="color: var(--gg-text-soft);">Scenario</span>
+                                <span class="text-sm font-medium">Run attrition scenario</span>
+                                <span class="text-xs" style="color: var(--gg-text-muted);">Model 10% fallout impact</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="ai-insight-card p-6 mb-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="brain" class="w-5 h-5" style="color: var(--primary);"></i>
+                                <h2 class="text-lg font-semibold">AI Recommendation Engine</h2>
+                            </div>
+                            <span class="text-sm px-3 py-1 rounded-full glass-effect font-medium" style="color: var(--success);">97.3% Accuracy</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-sm">High Confidence</h3>
+                                    <span class="ai-confidence-high text-xs px-2 py-1 rounded-full text-white font-medium">94%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">TechStartup ready for Phase 4 progression with 3 strong candidates.</p>
+                                <button class="btn-primary w-full text-sm hover-lift">Execute Recommendation</button>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-sm">Medium Confidence</h3>
+                                    <span class="ai-confidence-medium text-xs px-2 py-1 rounded-full text-white font-medium">67%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">FinanceCorp shows mixed signals. Smart intervention may help.</p>
+                                <button class="btn-secondary w-full text-sm hover-lift">Review & Decide</button>
+                            </div>
+                            
+                            <div class="p-4 rounded-lg border glass-effect" style="border-color: var(--border);">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-medium text-sm">Learning Pattern</h3>
+                                    <span class="ai-confidence-low text-xs px-2 py-1 rounded-full text-white font-medium">23%</span>
+                                </div>
+                                <p class="text-sm mb-3" style="color: var(--muted-foreground);">New pattern in StartupXYZ data. Collecting more information.</p>
+                                <button class="btn-outline w-full text-sm hover-lift">Monitor Pattern</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pattern Detection -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Pattern Detection Matrix</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-2 h-2 rounded-full" style="background: var(--success);"></div>
+                                        <span class="text-sm font-medium">High Response Rate Pattern</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white font-medium" style="background: var(--success);">Strong</span>
+                                        <span class="text-sm font-medium">89%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-2 h-2 rounded-full pulse-animation" style="background: var(--warning);"></div>
+                                        <span class="text-sm font-medium">Weekend Conversion Drop</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white font-medium" style="background: var(--warning);">Emerging</span>
+                                        <span class="text-sm font-medium">34%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 rounded-lg glass-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-2 h-2 rounded-full" style="background: var(--genius-accent-slate);"></div>
+                                        <span class="text-sm font-medium">Tech Stack Correlation</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs px-2 py-1 rounded text-white font-medium" style="background: var(--genius-accent-slate);">Confirmed</span>
+                                        <span class="text-sm font-medium">76%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Success Predictions</h3>
+                            <div class="space-y-4">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">TechStartup Inc</span>
+                                        <span class="text-sm font-medium" style="color: var(--success);">94%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill success" style="width: 94%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">High engagement signals detected</p>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">FinanceCorp</span>
+                                        <span class="text-sm font-medium" style="color: var(--warning);">67%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill warning" style="width: 67%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">Mixed signals, needs attention</p>
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">StartupXYZ</span>
+                                        <span class="text-sm font-medium" style="color: var(--destructive);">23%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill critical" style="width: 23%;"></div>
+                                    </div>
+                                    <p class="text-xs" style="color: var(--muted-foreground);">Declining engagement pattern</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Monitoring View -->
+                <div id="performance" class="view-container">
+                    <section class="performance-banner mb-6">
+                        <div class="performance-banner-primary">
+                            <div class="performance-banner-meta">Talent health • Updated 4 minutes ago</div>
+                            <h2 class="text-xl font-semibold" style="color: var(--gg-text-primary);">Hiring velocity up 8% this week</h2>
+                            <p class="text-sm" style="color: var(--gg-text-muted);">Top funnel momentum is accelerating; focus on mid-funnel conversion to maintain offer velocity.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="performance-trend"><i data-lucide="trending-up" class="w-4 h-4"></i>+8% week over week</span>
+                            <button class="btn-primary" onclick="switchView('pipeline')">View pipeline interventions</button>
+                        </div>
+                    </section>
+
+                    <section class="performance-layout mb-6">
+                        <article class="live-status-card">
+                            <div class="card-title-compact">
+                                <span>Live status</span>
+                                <span class="text-xs" style="color: var(--gg-text-soft);">SLA watch</span>
+                            </div>
+                            <div class="metric-stack">
+                                <div class="metric-row">
+                                    <span class="metric-label">Average interview feedback time</span>
+                                    <span class="metric-value">18h</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Offer acceptance</span>
+                                    <span class="metric-value">72%</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Interview completion</span>
+                                    <span class="metric-value">92%</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="spotlight-card">
+                            <div class="card-title-compact">
+                                <span>KPI spotlight</span>
+                                <span class="text-xs" style="color: var(--gg-text-soft);">Week vs target</span>
+                            </div>
+                            <div class="metric-stack">
+                                <div class="metric-row">
+                                    <span class="metric-label">Avg time to fill</span>
+                                    <span class="metric-value">26 days</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Offer win rate</span>
+                                    <span class="metric-value">+5.2%</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Candidate satisfaction</span>
+                                    <span class="metric-value">4.6 / 5</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="alert-summary-card">
+                            <div class="card-title-compact">
+                                <span>Alert summary</span>
+                                <button class="btn-outline text-xs" onclick="showNotification('All alerts acknowledged.', 'success')">Acknowledge all</button>
+                            </div>
+                            <div class="alert-summary-table">
+                                <div class="alert-summary-item">
+                                    <span class="text-sm" style="color: var(--gg-text-primary);">FinanceCorp offer aging</span>
+                                    <span class="severity-pill critical">Critical</span>
+                                </div>
+                                <div class="alert-summary-item">
+                                    <span class="text-sm" style="color: var(--gg-text-primary);">Backend pod interviews slipping</span>
+                                    <span class="severity-pill warning">Warning</span>
+                                </div>
+                                <div class="alert-summary-item">
+                                    <span class="text-sm" style="color: var(--gg-text-primary);">Candidate feedback lag</span>
+                                    <span class="severity-pill warning">Warning</span>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="benchmark-grid">
+                        <article class="benchmark-card">
+                            <span class="benchmark-meta">Top of funnel</span>
+                            <span class="benchmark-value">148 leads</span>
+                            <span class="benchmark-delta">+12 vs last week • +18 vs target</span>
+                        </article>
+                        <article class="benchmark-card">
+                            <span class="benchmark-meta">Qualification to interview</span>
+                            <span class="benchmark-value">64%</span>
+                            <span class="benchmark-delta">-4% vs target • Intervention recommended</span>
+                        </article>
+                        <article class="benchmark-card">
+                            <span class="benchmark-meta">Interview to offer</span>
+                            <span class="benchmark-value">37%</span>
+                            <span class="benchmark-delta">+6% vs last week • On track</span>
+                        </article>
+                        <article class="benchmark-card">
+                            <span class="benchmark-meta">Offer to close</span>
+                            <span class="benchmark-value">72%</span>
+                            <span class="benchmark-delta">+5% vs baseline • Watch FinanceCorp</span>
+                        </article>
+                    </section>
+
+                    <section class="performance-split">
+                        <div class="intervention-feed">
+                            <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Intervention feed</h3>
+                            <article class="feed-item">
+                                <div>
+                                    <div class="item-meta">Pipeline • 6 minutes ago</div>
+                                    <p class="text-sm" style="color: var(--gg-text-primary);">Assign interview feedback follow-up to Lauren for FinanceCorp loop.</p>
+                                </div>
+                                <div class="feed-actions">
+                                    <button class="btn-outline text-xs" onclick="showNotification('Assigned to Lauren.', 'success')">Assign</button>
+                                    <button class="btn-outline text-xs" onclick="showNotification('Snoozed for 2 hours.', 'info')">Snooze</button>
+                                </div>
+                            </article>
+                            <article class="feed-item">
+                                <div>
+                                    <div class="item-meta">Offers • 28 minutes ago</div>
+                                    <p class="text-sm" style="color: var(--gg-text-primary);">Prepare counter-offer for Senior IC role (flex-hybrid + signing bonus).</p>
+                                </div>
+                                <div class="feed-actions">
+                                    <button class="btn-outline text-xs" onclick="openCommandPalette()">Draft</button>
+                                </div>
+                            </article>
+                            <article class="feed-item">
+                                <div>
+                                    <div class="item-meta">Sourcing • 1 hour ago</div>
+                                    <p class="text-sm" style="color: var(--gg-text-primary);">AI suggests spotlighting remote-ready candidates for Backend Pod search.</p>
+                                </div>
+                                <div class="feed-actions">
+                                    <button class="btn-outline text-xs" onclick="switchView('campaigns')">Open campaign</button>
+                                </div>
+                            </article>
+                        </div>
+
+                        <aside class="insight-stack">
+                            <article class="insight-card">
+                                <div class="item-meta">Focus area</div>
+                                <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Mid-funnel conversion is stalling</h3>
+                                <p class="text-xs" style="color: var(--gg-text-muted);">Interview-to-offer rate dipped 4% on FinanceCorp and Dotted Zebra searches. Candidates cite slow feedback and compensation ambiguity.</p>
+                                <div class="cross-links">
+                                    <button class="cross-link" onclick="switchView('pipeline')"><i data-lucide="users" class="w-4 h-4"></i>Open pipeline</button>
+                                    <button class="cross-link" onclick="openCommandPalette()"><i data-lucide="sparkles" class="w-4 h-4"></i>Suggest next steps</button>
+                                </div>
+                            </article>
+                            <article class="insight-card">
+                                <div class="item-meta">What changed</div>
+                                <ul class="space-y-2 text-xs" style="color: var(--gg-text-muted);">
+                                    <li>Senior IC offers extended to 3 finalists (+1 vs last week).</li>
+                                    <li>Managerial pipeline reached 89% SLA compliance (+6%).</li>
+                                    <li>Candidate satisfaction rose to 4.6 after new prep materials.</li>
+                                </ul>
+                            </article>
+                        </aside>
+                    </section>
+
+                    <div class="cross-links">
+                        <button class="cross-link" onclick="switchView('analytics')"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Jump to analytics</button>
+                        <button class="cross-link" onclick="showNotification('Weekly digest queued for download.', 'info')"><i data-lucide="download" class="w-4 h-4"></i>Download weekly digest</button>
+                        <button class="cross-link" onclick="openCommandPalette()"><i data-lucide="command" class="w-4 h-4"></i>Open command palette</button>
+                    </div>
+                </div>
+                
+                <!-- Candidate Pipeline View -->
+                <div id="pipeline" class="view-container">
+                    <section class="pipeline-banner mb-6">
+                        <div class="pipeline-banner-primary">
+                            <div class="pipeline-banner-meta">Pipeline health • Updated 7 minutes ago</div>
+                            <h2 class="text-xl font-semibold" style="color: var(--gg-text-primary);">3 hires on track this week</h2>
+                            <p class="text-sm" style="color: var(--gg-text-muted);">Recruiter response times are improving; focus on offer stage to prevent ageing deals.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="pipeline-trend"><i data-lucide="pulse" class="w-4 h-4"></i>89% SLA compliance</span>
+                            <button class="btn-primary" onclick="showNotification('Opening intervention center.', 'info')">Open intervention center</button>
+                        </div>
+                    </section>
+
+                    <section class="pipeline-summary-grid mb-6">
+                        <article class="summary-card">
+                            <span class="summary-label">Active candidates</span>
+                            <span class="summary-value">64</span>
+                            <span class="text-xs" style="color: var(--gg-text-muted);">+6 vs last week</span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-label">Offers in flight</span>
+                            <span class="summary-value">8</span>
+                            <span class="text-xs" style="color: var(--gg-text-muted);">FinanceCorp, Dotted Zebra need action</span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-label">Stalled candidates</span>
+                            <span class="summary-value">5</span>
+                            <span class="text-xs" style="color: var(--gg-text-muted);">3 waiting >24h feedback</span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-label">Forecasted hires</span>
+                            <span class="summary-value">3.4</span>
+                            <span class="text-xs" style="color: var(--gg-text-muted);">Projected by Friday</span>
+                        </article>
+                    </section>
+
+                    <section class="pipeline-columns">
+                        <article class="pipeline-column">
+                            <div class="column-header">
+                                <div class="column-header-top">
+                                    <div>
+                                        <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">New leads</h3>
+                                        <p class="text-xs" style="color: var(--gg-text-muted);">23 candidates • Avg age 12h</p>
+                                    </div>
+                                    <span class="candidate-chip">+5 vs wk</span>
+                                </div>
+                                <div class="column-sla-bar">
+                                    <div class="column-sla-fill" style="width: 92%;"></div>
+                                </div>
+                            </div>
+                            <div class="candidate-stack">
+                                <div class="candidate-card">
+                                    <div class="candidate-meta">
+                                        <div class="flex items-center gap-3">
+                                            <div class="candidate-avatar text-xs">AS</div>
+                                            <div>
+                                                <h4 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Alex Smith</h4>
+                                                <p class="text-xs" style="color: var(--gg-text-muted);">React Developer</p>
+                                            </div>
+                                        </div>
+                                        <button class="btn-outline text-xs" onclick="showNotification('Moved to Qualified.', 'success')">Move</button>
+                                    </div>
+                                    <div class="candidate-chips">
+                                        <span class="candidate-chip"><i data-lucide="sparkles" class="w-3 h-3"></i>Match 94%</span>
+                                        <span class="candidate-chip"><i data-lucide="clock" class="w-3 h-3"></i>Age 8h</span>
+                                    </div>
+                                    <div class="candidate-actions">
+                                        <button class="btn-outline text-xs" onclick="showNotification('Reminder sent.', 'info')">Send intro note</button>
+                                        <button class="btn-outline text-xs" onclick="openCommandPalette()">Schedule screen</button>
+                                    </div>
+                                </div>
+                                <div class="candidate-card">
+                                    <div class="candidate-meta">
+                                        <div class="flex items-center gap-3">
+                                            <div class="candidate-avatar text-xs" style="background: var(--genius-accent-slate);">MJ</div>
+                                            <div>
+                                                <h4 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Maria Johnson</h4>
+                                                <p class="text-xs" style="color: var(--gg-text-muted);">UX Designer</p>
+                                            </div>
+                                        </div>
+                                        <button class="btn-outline text-xs" onclick="showNotification('Moved to Qualified.', 'success')">Move</button>
+                                    </div>
+                                    <div class="candidate-chips">
+                                        <span class="candidate-chip"><i data-lucide="sparkles" class="w-3 h-3"></i>Match 78%</span>
+                                        <span class="candidate-chip"><i data-lucide="clock" class="w-3 h-3"></i>Age 16h</span>
+                                    </div>
+                                    <div class="candidate-actions">
+                                        <button class="btn-outline text-xs" onclick="showNotification('Reminder sent.', 'info')">Send intro note</button>
+                                        <button class="btn-outline text-xs" onclick="openCommandPalette()">Schedule screen</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="pipeline-column">
+                            <div class="column-header">
+                                <div class="column-header-top">
+                                    <div>
+                                        <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Qualified</h3>
+                                        <p class="text-xs" style="color: var(--gg-text-muted);">18 candidates • Avg age 26h</p>
+                                    </div>
+                                    <span class="candidate-chip">+2 vs wk</span>
+                                </div>
+                                <div class="column-sla-bar">
+                                    <div class="column-sla-fill" style="width: 78%;"></div>
+                                </div>
+                            </div>
+                            <div class="candidate-stack">
+                                <div class="candidate-card">
+                                    <div class="candidate-meta">
+                                        <div class="flex items-center gap-3">
+                                            <div class="candidate-avatar text-xs" style="background: var(--success);">DB</div>
+                                            <div>
+                                                <h4 class="text-sm font-semibold" style="color: var(--gg-text-primary);">David Brown</h4>
+                                                <p class="text-xs" style="color: var(--gg-text-muted);">Full Stack Engineer</p>
+                                            </div>
+                                        </div>
+                                        <button class="btn-outline text-xs" onclick="switchView('pipeline')">Advance</button>
+                                    </div>
+                                    <div class="candidate-chips">
+                                        <span class="candidate-chip"><i data-lucide="sparkles" class="w-3 h-3"></i>Match 96%</span>
+                                        <span class="candidate-chip"><i data-lucide="clock" class="w-3 h-3"></i>Age 22h</span>
+                                    </div>
+                                    <div class="candidate-actions">
+                                        <button class="btn-outline text-xs" onclick="openCommandPalette()">Schedule interview</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="pipeline-column">
+                            <div class="column-header">
+                                <div class="column-header-top">
+                                    <div>
+                                        <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Interview</h3>
+                                        <p class="text-xs" style="color: var(--gg-text-muted);">12 candidates • Avg age 38h</p>
+                                    </div>
+                                    <span class="candidate-chip critical"><i data-lucide="alert-triangle" class="w-3 h-3"></i>3 off SLA</span>
+                                </div>
+                                <div class="column-sla-bar">
+                                    <div class="column-sla-fill" style="width: 62%; background: var(--gg-alert-warning);"></div>
+                                </div>
+                            </div>
+                            <div class="candidate-stack">
+                                <div class="candidate-card">
+                                    <div class="candidate-meta">
+                                        <div class="flex items-center gap-3">
+                                            <div class="candidate-avatar text-xs" style="background: var(--genius-accent-warm);">TC</div>
+                                            <div>
+                                                <h4 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Tom Chen</h4>
+                                                <p class="text-xs" style="color: var(--gg-text-muted);">ML Engineer</p>
+                                            </div>
+                                        </div>
+                                        <button class="btn-outline text-xs" onclick="showNotification('Reminder sent to panel.', 'info')">Send reminder</button>
+                                    </div>
+                                    <div class="candidate-chips">
+                                        <span class="candidate-chip"><i data-lucide="clock" class="w-3 h-3"></i>Feedback overdue 14h</span>
+                                        <span class="candidate-chip critical">Needs action</span>
+                                    </div>
+                                    <div class="candidate-actions">
+                                        <button class="btn-outline text-xs" onclick="showNotification('Lauren assigned to collect feedback.', 'success')">Assign follow-up</button>
+                                        <button class="btn-outline text-xs" onclick="openCommandPalette()">Open notes</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="pipeline-column">
+                            <div class="column-header">
+                                <div class="column-header-top">
+                                    <div>
+                                        <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Offer</h3>
+                                        <p class="text-xs" style="color: var(--gg-text-muted);">8 offers • Avg age 42h</p>
+                                    </div>
+                                    <span class="candidate-chip critical">2 at risk</span>
+                                </div>
+                                <div class="column-sla-bar">
+                                    <div class="column-sla-fill" style="width: 54%; background: var(--gg-alert-warning);"></div>
+                                </div>
+                            </div>
+                            <div class="candidate-stack">
+                                <div class="candidate-card">
+                                    <div class="candidate-meta">
+                                        <div class="flex items-center gap-3">
+                                            <div class="candidate-avatar text-xs" style="background: var(--warning);">SK</div>
+                                            <div>
+                                                <h4 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Sarah Kim</h4>
+                                                <p class="text-xs" style="color: var(--gg-text-muted);">Product Designer</p>
+                                            </div>
+                                        </div>
+                                        <button class="btn-outline text-xs" onclick="openCommandPalette()">Prepare counter</button>
+                                    </div>
+                                    <div class="candidate-chips">
+                                        <span class="candidate-chip" style="color: var(--gg-warning);"><i data-lucide="clock" class="w-3 h-3"></i>Decision due 18h</span>
+                                        <span class="candidate-chip">Package $142k</span>
+                                    </div>
+                                    <div class="_candidate-actions candidate-actions">
+                                        <button class="btn-outline text-xs" onclick="switchView('performance')">Review performance impact</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="pipeline-interventions">
+                        <div class="pipeline-health-feed">
+                            <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Pipeline activity feed</h3>
+                            <article class="feed-item">
+                                <div>
+                                    <div class="item-meta">Interview • 12 minutes ago</div>
+                                    <p class="text-sm" style="color: var(--gg-text-primary);">Lauren completed feedback for Senior Backend loop (FinanceCorp).</p>
+                                </div>
+                                <div class="feed-actions">
+                                    <button class="btn-outline text-xs" onclick="showNotification('Acknowledged.', 'info')">Acknowledge</button>
+                                </div>
+                            </article>
+                            <article class="feed-item">
+                                <div>
+                                    <div class="item-meta">Offer • 25 minutes ago</div>
+                                    <p class="text-sm" style="color: var(--gg-text-primary);">AI suggests counter proposal for Sarah Kim — add flexible-hybrid perk.</p>
+                                </div>
+                                <div class="feed-actions">
+                                    <button class="btn-outline text-xs" onclick="openCommandPalette()">Draft counter</button>
+                                </div>
+                            </article>
+                            <article class="feed-item">
+                                <div>
+                                    <div class="item-meta">Sourcing • 1 hour ago</div>
+                                    <p class="text-sm" style="color: var(--gg-text-primary);">New remote-ready candidates added to Backend Pod search.</p>
+                                </div>
+                                <div class="feed-actions">
+                                    <button class="btn-outline text-xs" onclick="switchView('campaigns')">Review campaign</button>
+                                </div>
+                            </article>
+                        </div>
+
+                        <aside class="insight-stack">
+                            <article class="insight-card">
+                                <div class="item-meta">Focus area</div>
+                                <h3 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Interview feedback latency is the top risk</h3>
+                                <p class="text-xs" style="color: var(--gg-text-muted);">Three offers are nearing expiry because panel feedback slowed in the last 24 hours. Fastest win: assign Lauren & Alex to collect responses.</p>
+                                <div class="pipeline-cross-links">
+                                    <button class="cross-link" onclick="switchView('performance')"><i data-lucide="activity" class="w-4 h-4"></i>Open performance</button>
+                                    <button class="cross-link" onclick="openCommandPalette()"><i data-lucide="sparkles" class="w-4 h-4"></i>Automate reminders</button>
+                                </div>
+                            </article>
+                            <article class="insight-card">
+                                <div class="item-meta">What changed</div>
+                                <ul class="space-y-2 text-xs" style="color: var(--gg-text-muted);">
+                                    <li>Qualification-to-interview dipped to 64% (-4% vs target).</li>
+                                    <li>Offer acceptance holding 72% (+5% week over week).</li>
+                                    <li>Top-of-funnel up 12 leads after targeted outreach.</li>
+                                </ul>
+                            </article>
+                            <article class="insight-card">
+                                <div class="item-meta">Recommended actions</div>
+                                <div class="candidate-actions">
+                                    <button class="btn-outline text-xs" onclick="showNotification('Reminders dispatched.', 'success')">Dispatch feedback reminders</button>
+                                    <button class="btn-outline text-xs" onclick="switchView('campaigns')">Adjust sourcing mix</button>
+                                </div>
+                            </article>
+                        </aside>
+                    </section>
+
+                    <div class="pipeline-cross-links">
+                        <button class="cross-link" onclick="switchView('performance')"><i data-lucide="activity" class="w-4 h-4"></i>View performance metrics</button>
+                        <button class="cross-link" onclick="switchView('analytics')"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Jump to analytics</button>
+                        <button class="cross-link" onclick="openCommandPalette()"><i data-lucide="command" class="w-4 h-4"></i>Open command palette</button>
+                    </div>
+                </div>
+                
+                <!-- Campaign Management View -->
+                <div id="campaigns" class="view-container">
+                    <!-- Enhanced Campaign Management Header -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <h2 class="text-2xl font-bold" style="color: var(--foreground);">Campaign Management</h2>
+                            <div class="view-toggle">
+                                <button class="view-toggle-btn active" onclick="setView('grid')">
+                                    <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                                </button>
+                                <button class="view-toggle-btn" onclick="setView('list')">
+                                    <i data-lucide="list" class="w-4 h-4"></i>
+                                </button>
+                                <button class="view-toggle-btn" onclick="setView('kanban')">
+                                    <i data-lucide="columns" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="header-actions">
+                            <div class="search-container">
+                                <i data-lucide="search" class="search-icon w-4 h-4"></i>
+                                <input type="text" class="search-input" placeholder="Search campaigns..." />
+                            </div>
+                            <button class="btn-primary" onclick="openNewCampaignModal()">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                New Campaign
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Filter Controls -->
+                    <div class="filter-controls">
+                        <select class="filter-dropdown" onchange="filterByStatus(this.value)">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="warning">Needs Attention</option>
+                            <option value="critical">Critical</option>
+                            <option value="completed">Completed</option>
+                            <option value="paused">Paused</option>
+                        </select>
+                        
+                        <select class="filter-dropdown" onchange="filterByPhase(this.value)">
+                            <option value="">All Phases</option>
+                            <option value="1">Phase 1 - Planning</option>
+                            <option value="2">Phase 2 - Sourcing</option>
+                            <option value="3">Phase 3 - Screening</option>
+                            <option value="4">Phase 4 - Interviews</option>
+                            <option value="5">Phase 5 - Offers</option>
+                        </select>
+                        
+                        <select class="filter-dropdown" onchange="filterByDate(this.value)">
+                            <option value="all">All Time</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="quarter">This Quarter</option>
+                        </select>
+                        
+                        <select class="filter-dropdown" onchange="sortCampaigns(this.value)">
+                            <option value="recent">Sort: Most Recent</option>
+                            <option value="deadline">Sort: By Deadline</option>
+                            <option value="progress">Sort: By Progress</option>
+                            <option value="status">Sort: By Status</option>
+                        </select>
+                    </div>
+
+                    <!-- Enhanced Campaigns Grid -->
+                    <div class="campaigns-container">
+                        <div class="campaigns-grid fade-in">
+                        <!-- Active Campaign Card -->
+                        <div class="campaign-card status-active slide-up" style="animation-delay: 0ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">TechCorp Solutions</div>
+                                    <div class="campaign-subtitle">Senior Software Developer</div>
+                                </div>
+                                <div class="status-badge active">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Active
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 3 of 5 - Screening</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">12</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">3</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">5</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-up" class="metric-icon"></i>
+                                    <span class="metric-value">87%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    Advance
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Warning Campaign Card -->
+                        <div class="campaign-card status-warning slide-up" style="animation-delay: 100ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">HealthCare Plus</div>
+                                    <div class="campaign-subtitle">Registered Nurse - ICU</div>
+                                </div>
+                                <div class="status-badge warning">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Attention
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill warning" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">8</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">2</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">12</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-down" class="metric-icon"></i>
+                                    <span class="metric-value">64%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                    Follow-up
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Critical Campaign Card -->
+                        <div class="campaign-card status-critical slide-up" style="animation-delay: 200ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">StartupXYZ</div>
+                                    <div class="campaign-subtitle">Chief Technology Officer</div>
+                                </div>
+                                <div class="status-badge critical">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Critical
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 4 of 5 - Interviews</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill critical" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">15</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">5</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="alert-triangle" class="metric-icon"></i>
+                                    <span class="metric-value">2</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-up" class="metric-icon"></i>
+                                    <span class="metric-value">92%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="zap" class="w-4 h-4"></i>
+                                    Urgent
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Completed Campaign Card -->
+                        <div class="campaign-card status-completed slide-up" style="animation-delay: 300ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">BigCorp Industries</div>
+                                    <div class="campaign-subtitle">Product Manager</div>
+                                </div>
+                                <div class="status-badge completed">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Completed
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 5 of 5 - Complete</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">22</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="check-circle" class="metric-icon"></i>
+                                    <span class="metric-value">8</span> offers made
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar-check" class="metric-icon"></i>
+                                    <span class="metric-value">3</span> hires
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="star" class="metric-icon"></i>
+                                    <span class="metric-value">95%</span> success rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign">
+                                    <i data-lucide="folder" class="w-4 h-4"></i>
+                                    Archive
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Additional Active Campaign -->
+                        <div class="campaign-card status-active slide-up" style="animation-delay: 400ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">FinTech Innovations</div>
+                                    <div class="campaign-subtitle">Senior Data Analyst</div>
+                                </div>
+                                <div class="status-badge active">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Active
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 2 of 5 - Sourcing</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">6</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">1</span> interview
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">18</span> days left
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="trending-up" class="metric-icon"></i>
+                                    <span class="metric-value">78%</span> match rate
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    Advance
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Paused Campaign -->
+                        <div class="campaign-card status-paused slide-up" style="animation-delay: 500ms">
+                            <div class="campaign-header">
+                                <div>
+                                    <div class="campaign-title">RetailChain Corp</div>
+                                    <div class="campaign-subtitle">Store Manager</div>
+                                </div>
+                                <div class="status-badge">
+                                    <div class="w-2 h-2 bg-current rounded-full"></div>
+                                    Paused
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-phase">Phase 1 of 5 - Planning</div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-metrics">
+                                <div class="metric-item">
+                                    <i data-lucide="users" class="metric-icon"></i>
+                                    <span class="metric-value">2</span> candidates
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="calendar" class="metric-icon"></i>
+                                    <span class="metric-value">0</span> interviews
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="pause" class="metric-icon"></i>
+                                    <span class="metric-value">On hold</span>
+                                </div>
+                                <div class="metric-item">
+                                    <i data-lucide="clock" class="metric-icon"></i>
+                                    <span class="metric-value">30</span> days left
+                                </div>
+                            </div>
+                            
+                            <div class="campaign-actions">
+                                <button class="btn-campaign">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    View
+                                </button>
+                                <button class="btn-campaign primary">
+                                    <i data-lucide="play" class="w-4 h-4"></i>
+                                    Resume
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add More Campaign Placeholder -->
+                        <div class="campaign-card slide-up" style="animation-delay: 600ms; border: 2px dashed var(--border); background: var(--muted); display: flex; align-items: center; justify-content: center; min-height: 200px; cursor: pointer;" onclick="openNewCampaignModal()">
+                            <div class="text-center">
+                                <i data-lucide="plus-circle" class="w-8 h-8 mx-auto mb-2" style="color: var(--muted-foreground);"></i>
+                                <div style="color: var(--muted-foreground); font-weight: 500;">Add New Campaign</div>
+                                <div style="color: var(--muted-foreground); font-size: 12px; margin-top: 4px;">Click to create a new recruitment campaign</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                
+                <!-- Analytics Dashboard View -->
+                <div id="analytics" class="view-container">
+                    <!-- Revenue Chart -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <div class="card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Revenue Trend</h3>
+                                <div class="flex items-center space-x-2 text-sm" style="color: var(--muted-foreground);">
+                                    <div class="w-2 h-2 rounded-full" style="background: var(--primary);"></div>
+                                    <span>Monthly Revenue</span>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-semibold" style="color: var(--foreground);">89%</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Success Rate</p>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(107, 114, 128, 0.1);">
+                                        <i data-lucide="trending-up" class="w-6 h-6" style="color: var(--success);"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-semibold" style="color: var(--foreground);">4.2 days</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Avg. Time to Hire</p>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(100, 116, 139, 0.1);">
+                                        <i data-lucide="clock" class="w-6 h-6" style="color: var(--genius-accent-slate);"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-2xl font-semibold" style="color: var(--foreground);">247</p>
+                                        <p class="text-sm" style="color: var(--muted-foreground);">Active Candidates</p>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: rgba(120, 113, 108, 0.1);">
+                                        <i data-lucide="users" class="w-6 h-6" style="color: var(--genius-accent-warm);"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                    <aside class="context-assistant" id="contextAssistant">
+                        <div class="context-assistant-header">
+                            <span class="context-assistant-title">Context assistant</span>
+                            <button type="button" class="btn-outline text-xs px-3 py-1" onclick="openCommandPalette()">Open palette</button>
+                        </div>
+                        <div class="context-assistant-body">
+                            <div class="context-assistant-block">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-sm font-semibold" style="color: var(--gg-text-primary);">Suggested next step</h4>
+                                        <p class="text-xs" style="color: var(--gg-text-muted);">3 roles are waiting on interview feedback.</p>
+                                    </div>
+                                    <span class="command-hub-shortcut">Alt+3</span>
+                                </div>
+                                <button type="button" class="btn-primary w-full mt-3 text-sm" onclick="switchView('pipeline')">Jump to pipeline</button>
+                            </div>
+                            <div class="context-assistant-block">
+                                <h4 class="text-sm font-semibold mb-2" style="color: var(--gg-text-primary);">Automations</h4>
+                                <div class="space-y-2 text-xs" style="color: var(--gg-text-muted);">
+                                    <button type="button" class="action-chip w-full justify-between" onclick="openNewCampaignModal()">
+                                        <span class="flex items-center gap-2">
+                                            <i data-lucide="wand" class="w-4 h-4"></i>
+                                            Quick fill brief
+                                        </span>
+                                        <span class="command-hub-shortcut">Beta</span>
+                                    </button>
+                                    <button type="button" class="action-chip w-full justify-between" onclick="exportReport()">
+                                        <span class="flex items-center gap-2">
+                                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                                            Weekly report
+                                        </span>
+                                        <span class="command-hub-shortcut">Prep</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="context-assistant-block">
+                                <h4 class="text-sm font-semibold mb-2" style="color: var(--gg-text-primary);">Recent activity</h4>
+                                <ul id="recentActivityList" class="space-y-2 text-xs" style="color: var(--gg-text-muted);">
+                                    <li class="flex items-center justify-between gap-3">
+                                        <span class="flex items-center gap-2">
+                                            <i data-lucide="clock" class="w-3 h-3"></i>
+                                            Exported performance report
+                                        </span>
+                                        <span>5m</span>
+                                    </li>
+                                    <li class="flex items-center justify-between gap-3">
+                                        <span class="flex items-center gap-2">
+                                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                            AI suggested 2 replacement leads
+                                        </span>
+                                        <span>14m</span>
+                                    </li>
+                                    <li class="flex items-center justify-between gap-3">
+                                        <span class="flex items-center gap-2">
+                                            <i data-lucide="users" class="w-3 h-3"></i>
+                                            Pipeline stage updated by Lauren
+                                        </span>
+                                        <span>32m</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    
+    <!-- New Campaign Modal -->
+    <div id="newCampaignModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-semibold">Create New Campaign</h2>
+                    <button class="btn-close" onclick="closeModal('newCampaignModal')">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form id="newCampaignForm">
+                    <div class="form-group">
+                        <label class="form-label">Campaign Name</label>
+                        <input type="text" class="form-input" placeholder="Enter campaign name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Company</label>
+                        <input type="text" class="form-input" placeholder="Company name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Position</label>
+                        <input type="text" class="form-input" placeholder="Job position" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Campaign Type</label>
+                        <select class="form-select" required>
+                            <option value="">Select campaign type</option>
+                            <option value="direct-hire">Direct Hire</option>
+                            <option value="contract">Contract</option>
+                            <option value="contract-to-hire">Contract-to-Hire</option>
+                            <option value="executive-search">Executive Search</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Priority Level</label>
+                        <select class="form-select" required>
+                            <option value="">Select priority</option>
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Budget Range</label>
+                        <input type="text" class="form-input" placeholder="e.g., $80,000 - $120,000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Job Description</label>
+                        <textarea class="form-textarea" placeholder="Enter job description and requirements"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Key Skills</label>
+                        <input type="text" class="form-input" placeholder="e.g., React, Node.js, TypeScript">
+                        <div class="text-xs mt-1" style="color: var(--muted-foreground);">Separate skills with commas</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('newCampaignModal')">Cancel</button>
+                <button type="submit" class="btn-primary" onclick="createCampaign()">Create Campaign</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-semibold">Settings</h2>
+                    <button class="btn-close" onclick="closeModal('settingsModal')">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <!-- Account Settings -->
+                <div class="settings-section">
+                    <h3>Account Settings</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Profile Information</div>
+                            <div class="settings-item-description">Update your profile details and preferences</div>
+                        </div>
+                        <button class="btn-outline text-sm">Edit Profile</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Change Password</div>
+                            <div class="settings-item-description">Update your account password</div>
+                        </div>
+                        <button class="btn-outline text-sm">Change</button>
+                    </div>
+                </div>
+                
+                <!-- Notification Settings -->
+                <div class="settings-section">
+                    <h3>Notifications</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Email Notifications</div>
+                            <div class="settings-item-description">Receive campaign updates via email</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Push Notifications</div>
+                            <div class="settings-item-description">Receive real-time push notifications</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Weekly Reports</div>
+                            <div class="settings-item-description">Receive weekly performance summaries</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+                
+                <!-- AI Settings -->
+                <div class="settings-section">
+                    <h3>AI Intelligence</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">AI Recommendations</div>
+                            <div class="settings-item-description">Enable AI-powered candidate recommendations</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Auto-scoring</div>
+                            <div class="settings-item-description">Automatically score candidates using AI</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Smart Alerts</div>
+                            <div class="settings-item-description">Get intelligent alerts for important events</div>
+                        </div>
+                        <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+                
+                <!-- Privacy & Security -->
+                <div class="settings-section">
+                    <h3>Privacy & Security</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Two-Factor Authentication</div>
+                            <div class="settings-item-description">Add an extra layer of security to your account</div>
+                        </div>
+                        <button class="btn-outline text-sm">Enable 2FA</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Data Export</div>
+                            <div class="settings-item-description">Export your campaign and candidate data</div>
+                        </div>
+                        <button class="btn-outline text-sm">Export Data</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Session Timeout</div>
+                            <div class="settings-item-description">Automatically log out after inactivity</div>
+                        </div>
+                        <select class="form-select" style="width: auto; min-width: 120px;">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="60">1 hour</option>
+                            <option value="240">4 hours</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Integration Settings -->
+                <div class="settings-section">
+                    <h3>Integrations</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">LinkedIn Integration</div>
+                            <div class="settings-item-description">Connect your LinkedIn account for enhanced sourcing</div>
+                        </div>
+                        <button class="btn-primary text-sm">Connect</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Slack Notifications</div>
+                            <div class="settings-item-description">Send campaign updates to Slack channels</div>
+                        </div>
+                        <button class="btn-outline text-sm">Configure</button>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <div class="settings-item-title">Calendar Sync</div>
+                            <div class="settings-item-description">Sync interviews with your calendar</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('settingsModal')">Close</button>
+                <button type="button" class="btn-primary" onclick="saveSettings()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Command Palette -->
+    <div id="commandPalette" class="command-palette">
+        <div class="command-palette-content">
+            <input type="text" class="command-search" placeholder="Type a command or search..." id="commandSearch" />
+            <div class="command-results" id="commandResults">
+                <div class="command-item" onclick="switchView('ai-intelligence')">
+                    <i data-lucide="brain" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">AI Intelligence Center</div>
+                        <div class="command-item-subtitle">View AI recommendations and insights</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+1</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('performance')">
+                    <i data-lucide="activity" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Performance Monitoring</div>
+                        <div class="command-item-subtitle">Monitor system performance metrics</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+2</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('pipeline')">
+                    <i data-lucide="users" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Candidate Pipeline</div>
+                        <div class="command-item-subtitle">Manage candidate pipeline</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+3</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('campaigns')">
+                    <i data-lucide="target" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Campaign Management</div>
+                        <div class="command-item-subtitle">View and manage campaigns</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+4</div>
+                </div>
+                
+                <div class="command-item" onclick="switchView('analytics')">
+                    <i data-lucide="bar-chart-3" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Analytics Dashboard</div>
+                        <div class="command-item-subtitle">View detailed analytics</div>
+                    </div>
+                    <div class="command-item-shortcut">Alt+5</div>
+                </div>
+                
+                <div class="command-item" onclick="openNewCampaignModal()">
+                    <i data-lucide="plus-circle" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">New Campaign</div>
+                        <div class="command-item-subtitle">Create a new recruitment campaign</div>
+                    </div>
+                    <div class="command-item-shortcut">Ctrl+N</div>
+                </div>
+                
+                <div class="command-item" onclick="exportReport()">
+                    <i data-lucide="download" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Export Report</div>
+                        <div class="command-item-subtitle">Export current data as CSV/PDF</div>
+                    </div>
+                    <div class="command-item-shortcut">Ctrl+E</div>
+                </div>
+                
+                <div class="command-item" onclick="openSettingsModal()">
+                    <i data-lucide="settings" class="command-item-icon"></i>
+                    <div class="command-item-content">
+                        <div class="command-item-title">Settings</div>
+                        <div class="command-item-subtitle">Configure application settings</div>
+                    </div>
+                    <div class="command-item-shortcut">Ctrl+,</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // View switching functionality
+        function switchView(viewId) {
+            // Hide all views
+            const views = document.querySelectorAll('.view-container');
+            views.forEach(view => view.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Update navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Update header
+            updateHeader(viewId);
+        }
+        
+        function updateHeader(viewId) {
+            const titles = {
+                'ai-intelligence': {
+                    title: 'AI Intelligence Center',
+                    subtitle: 'Advanced pattern recognition and predictive analytics',
+                    breadcrumb: 'AI Intelligence',
+                    updated: 'Updated 2 minutes ago'
+                },
+                'performance': {
+                    title: 'Performance Monitoring',
+                    subtitle: 'Real-time system health and business metrics',
+                    breadcrumb: 'Performance',
+                    updated: 'Refreshed 5 minutes ago'
+                },
+                'pipeline': {
+                    title: 'Candidate Pipeline',
+                    subtitle: 'Track and optimize your recruitment pipeline',
+                    breadcrumb: 'Candidate Pipeline',
+                    updated: 'Synced moments ago'
+                },
+                'campaigns': {
+                    title: 'Campaign Management',
+                    subtitle: 'Orchestrate global talent acquisition campaigns',
+                    breadcrumb: 'Campaigns',
+                    updated: 'Campaign stats updated hourly'
+                },
+                'analytics': {
+                    title: 'Analytics Dashboard',
+                    subtitle: 'Global talent acquisition performance insights',
+                    breadcrumb: 'Analytics',
+                    updated: 'Forecast refreshed overnight'
+                }
+            };
+            
+            document.getElementById('view-title').textContent = titles[viewId].title;
+            document.getElementById('view-subtitle').textContent = titles[viewId].subtitle;
+            document.getElementById('workspace-breadcrumb').textContent = titles[viewId].breadcrumb;
+            document.getElementById('view-updated').textContent = titles[viewId].updated;
+        }
+        
+        // Modal Functions
+        function openNewCampaignModal() {
+            document.getElementById('newCampaignModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal(event.target.id);
+            }
+        });
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const activeModal = document.querySelector('.modal-overlay.active');
+                if (activeModal) {
+                    closeModal(activeModal.id);
+                }
+            }
+        });
+        
+        // Campaign Functions
+        function createCampaign() {
+            const form = document.getElementById('newCampaignForm');
+            if (form.checkValidity()) {
+                // Simulate campaign creation
+                showNotification('Campaign created successfully!', 'success', {
+                    actionLabel: 'Undo',
+                    onAction: () => showNotification('Campaign draft restored.', 'info', { duration: 2400 })
+                });
+                closeModal('newCampaignModal');
+                form.reset();
+            } else {
+                form.reportValidity();
+            }
+        }
+        
+        // Settings Functions
+        function toggleSetting(element) {
+            element.classList.toggle('active');
+        }
+        
+        function saveSettings() {
+            showNotification('Settings saved successfully!', 'success', {
+                actionLabel: 'Undo',
+                onAction: () => {
+                    openSettingsModal();
+                    showNotification('Reverted recent changes.', 'info', { duration: 2200 });
+                }
+            });
+            closeModal('settingsModal');
+        }
+        
+        // Export Function
+        function exportReport() {
+            showNotification('Report export started. You will receive an email when ready.', 'info');
+        }
+        
+        // Notification System
+        function showNotification(message, type = 'info', options = {}) {
+            const stack = document.getElementById('toastStack');
+            if (!stack) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-card';
+            toast.dataset.variant = type === 'error' ? 'error' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(6px)';
+
+            const body = document.createElement('div');
+            body.className = 'flex-1 text-sm';
+            body.textContent = message;
+            toast.appendChild(body);
+
+            if (options.actionLabel && typeof options.onAction === 'function') {
+                const actionButton = document.createElement('button');
+                actionButton.type = 'button';
+                actionButton.className = 'btn-outline text-xs px-2 py-1';
+                actionButton.textContent = options.actionLabel;
+                actionButton.addEventListener('click', () => {
+                    options.onAction();
+                    dismiss();
+                });
+                toast.appendChild(actionButton);
+            }
+
+            stack.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            });
+
+            const duration = options.duration || 3800;
+            let hideTimer = setTimeout(dismiss, duration);
+
+            toast.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+            toast.addEventListener('mouseleave', () => {
+                hideTimer = setTimeout(dismiss, 1200);
+            });
+
+            function dismiss() {
+                if (!toast.isConnected) return;
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 220);
+            }
+        }
+
+        // Command surface state
+        let commandHubOpen = false;
+        let commandPaletteOpen = false;
+
+        function toggleCommandHub(event) {
+            const menu = document.getElementById('commandHubMenu');
+            const trigger = document.getElementById('commandHubTrigger');
+            if (!menu || !trigger) return;
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            commandHubOpen = !commandHubOpen;
+            menu.classList.toggle('active', commandHubOpen);
+            trigger.classList.toggle('active', commandHubOpen);
+            trigger.setAttribute('aria-expanded', commandHubOpen ? 'true' : 'false');
+        }
+
+        function closeCommandHub() {
+            const menu = document.getElementById('commandHubMenu');
+            const trigger = document.getElementById('commandHubTrigger');
+            if (!commandHubOpen || !menu || !trigger) return;
+            commandHubOpen = false;
+            menu.classList.remove('active');
+            trigger.classList.remove('active');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function refreshWorkspace() {
+            const updated = document.getElementById('view-updated');
+            if (updated) {
+                updated.textContent = 'Updated just now';
+            }
+            showNotification('Workspace refreshed with the latest signals.', 'success');
+        }
+
+        function openCommandPalette() {
+            const palette = document.getElementById('commandPalette');
+            const search = document.getElementById('commandSearch');
+            if (!palette || !search) return;
+
+            commandPaletteOpen = true;
+            palette.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(() => {
+                search.focus();
+            }, 100);
+
+            closeCommandHub();
+        }
+        
+        function closeCommandPalette() {
+            const palette = document.getElementById('commandPalette');
+            const search = document.getElementById('commandSearch');
+            
+            commandPaletteOpen = false;
+            palette.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            search.value = '';
+            
+            // Reset search results
+            filterCommands('');
+        }
+        
+        // Command palette search functionality
+        function filterCommands(searchTerm) {
+            const results = document.getElementById('commandResults');
+            const items = results.querySelectorAll('.command-item');
+            
+            items.forEach(item => {
+                const title = item.querySelector('.command-item-title').textContent.toLowerCase();
+                const subtitle = item.querySelector('.command-item-subtitle').textContent.toLowerCase();
+                const search = searchTerm.toLowerCase();
+                
+                if (title.includes(search) || subtitle.includes(search)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Command Palette: Ctrl+K or Cmd+K
+            if ((event.ctrlKey || event.metaKey) && event.key === 'k') {
+                event.preventDefault();
+                if (!commandPaletteOpen) {
+                    openCommandPalette();
+                } else {
+                    closeCommandPalette();
+                }
+            }
+            
+            // New Campaign: Ctrl+N or Cmd+N
+            if ((event.ctrlKey || event.metaKey) && event.key === 'n') {
+                event.preventDefault();
+                openNewCampaignModal();
+            }
+            
+            // Export: Ctrl+E or Cmd+E
+            if ((event.ctrlKey || event.metaKey) && event.key === 'e') {
+                event.preventDefault();
+                exportReport();
+            }
+            
+            // Settings: Ctrl+, or Cmd+,
+            if ((event.ctrlKey || event.metaKey) && event.key === ',') {
+                event.preventDefault();
+                openSettingsModal();
+            }
+            
+            // View shortcuts: Alt+1-5
+            if (event.altKey && event.key >= '1' && event.key <= '5') {
+                event.preventDefault();
+                const views = ['ai-intelligence', 'performance', 'pipeline', 'campaigns', 'analytics'];
+                switchView(views[parseInt(event.key) - 1]);
+            }
+            
+            // Close command palette with Escape
+            if (event.key === 'Escape' && commandPaletteOpen) {
+                closeCommandPalette();
+            }
+            
+            // Close command hub with Escape
+            if (event.key === 'Escape' && commandHubOpen) {
+                closeCommandHub();
+            }
+        });
+        
+        // Command palette search input
+        document.getElementById('commandSearch').addEventListener('input', function(event) {
+            filterCommands(event.target.value);
+        });
+        
+        // Close command palette when clicking outside
+        document.getElementById('commandPalette').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeCommandPalette();
+            }
+        });
+        
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('commandHubMenu');
+            const trigger = document.getElementById('commandHubTrigger');
+            if (commandHubOpen && menu && trigger && !menu.contains(event.target) && !trigger.contains(event.target)) {
+                closeCommandHub();
+            }
+        });
+        
+        // Enhanced view switching with quick actions integration
+        const originalSwitchView = switchView;
+        switchView = function(viewId) {
+            originalSwitchView(viewId);
+
+            if (commandPaletteOpen) {
+                closeCommandPalette();
+            }
+            closeCommandHub();
+
+            addToRecentActions(`Switched to ${viewId.replace('-', ' ')}`);
+        };
+
+        function initializeCampaignManagement() {
+            const container = document.getElementById('campaignCardsContainer');
+            const statusSelect = document.getElementById('campaignStatusFilter');
+            const phaseSelect = document.getElementById('campaignPhaseFilter');
+            const timeframeSelect = document.getElementById('campaignTimeFilter');
+            const sortSelect = document.getElementById('campaignSort');
+            const searchInput = document.getElementById('campaignSearchInput');
+            const viewButtons = Array.from(document.querySelectorAll('.view-toggle-button'));
+
+            if (!container || !statusSelect || !phaseSelect || !timeframeSelect || !sortSelect || !searchInput) {
+                return;
+            }
+
+            const cards = Array.from(container.querySelectorAll('.campaign-card'));
+            if (!cards.length) {
+                return;
+            }
+
+            const state = {
+                container,
+                cards,
+                filters: {
+                    status: statusSelect,
+                    phase: phaseSelect,
+                    timeframe: timeframeSelect,
+                    sort: sortSelect,
+                    search: searchInput
+                },
+                viewButtons,
+                currentView: 'grid'
+            };
+
+            cards.forEach((card, index) => {
+                card.dataset.index = index.toString();
+                const keywords = [
+                    card.dataset.name || '',
+                    card.dataset.role || '',
+                    card.dataset.status || '',
+                    `phase ${card.dataset.phase || ''}`
+                ].join(' ').toLowerCase();
+                card.dataset.keywords = keywords;
+            });
+
+            const applyFilters = () => updateCampaignCards(state);
+
+            statusSelect.addEventListener('change', applyFilters);
+            phaseSelect.addEventListener('change', applyFilters);
+            timeframeSelect.addEventListener('change', applyFilters);
+            sortSelect.addEventListener('change', applyFilters);
+            searchInput.addEventListener('input', applyFilters);
+
+            viewButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const mode = button.dataset.viewMode || 'grid';
+                    if (mode === state.currentView) return;
+                    state.currentView = mode;
+                    updateCampaignViewMode(state);
+                    applyFilters();
+                });
+            });
+
+            updateCampaignViewMode(state);
+            applyFilters();
+        }
+
+        function updateCampaignCards(state) {
+            const { container, cards, filters } = state;
+            if (!container) return;
+
+            const statusValue = filters.status.value;
+            const phaseValue = filters.phase.value;
+            const timeframeValue = filters.timeframe.value;
+            const sortValue = filters.sort.value;
+            const searchTerm = (filters.search.value || '').trim().toLowerCase();
+
+            const sortedCards = getSortedCampaignCards(cards, sortValue);
+
+            sortedCards.forEach(card => container.appendChild(card));
+
+            sortedCards.forEach(card => {
+                const matchesStatus = !statusValue || card.dataset.status === statusValue;
+                const matchesPhase = !phaseValue || card.dataset.phase === phaseValue;
+                const matchesTimeframe = timeframeValue === 'all' || card.dataset.timeframe === timeframeValue;
+                const keywords = card.dataset.keywords || '';
+                const matchesSearch = !searchTerm || keywords.includes(searchTerm);
+
+                card.style.display = matchesStatus && matchesPhase && matchesTimeframe && matchesSearch ? '' : 'none';
+            });
+        }
+
+        function updateCampaignViewMode(state) {
+            const { container, viewButtons, currentView } = state;
+            if (!container) return;
+
+            if (currentView === 'list') {
+                container.classList.add('list-view');
+            } else {
+                container.classList.remove('list-view');
+            }
+
+            viewButtons.forEach(button => {
+                const mode = button.dataset.viewMode || 'grid';
+                const isActive = mode === currentView;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive.toString());
+            });
+        }
+
+        function getSortedCampaignCards(cards, sortKey) {
+            const statusPriority = {
+                critical: 0,
+                warning: 1,
+                active: 2,
+                completed: 3,
+                paused: 4
+            };
+
+            return cards.slice().sort((a, b) => {
+                const sortBy = sortKey || 'recent';
+                const fallback = (parseInt(a.dataset.index || '0', 10)) - (parseInt(b.dataset.index || '0', 10));
+                let comparison = 0;
+
+                switch (sortBy) {
+                    case 'deadline':
+                        comparison = datasetNumber(a.dataset.deadline, 999) - datasetNumber(b.dataset.deadline, 999);
+                        break;
+                    case 'progress':
+                        comparison = datasetNumber(b.dataset.progress, 0) - datasetNumber(a.dataset.progress, 0);
+                        break;
+                    case 'status':
+                        comparison = (statusPriority[a.dataset.status] ?? 99) - (statusPriority[b.dataset.status] ?? 99);
+                        break;
+                    case 'recent':
+                    default:
+                        comparison = datasetTimestamp(b.dataset.updated) - datasetTimestamp(a.dataset.updated);
+                        break;
+                }
+
+                if (comparison === 0) {
+                    return fallback;
+                }
+                return comparison;
+            });
+        }
+
+        function datasetNumber(value, fallback) {
+            if (value === undefined || value === null || value === '') {
+                return fallback;
+            }
+            const numeric = Number(value);
+            return Number.isFinite(numeric) ? numeric : fallback;
+        }
+
+        function datasetTimestamp(value) {
+            const time = Date.parse(value || '');
+            return Number.isNaN(time) ? 0 : time;
+        }
+
+        // Recent actions tracking
+        let recentActions = [
+            { action: 'Exported performance report', time: new Date(Date.now() - 5 * 60000) },
+            { action: 'AI suggested 2 replacement leads', time: new Date(Date.now() - 14 * 60000) },
+            { action: 'Pipeline stage updated by Lauren', time: new Date(Date.now() - 32 * 60000) }
+        ];
+        
+        function addToRecentActions(action) {
+            const now = new Date();
+            recentActions.unshift({ action, time: now });
+
+            if (recentActions.length > 5) {
+                recentActions = recentActions.slice(0, 5);
+            }
+
+            updateRecentActionsDisplay();
+        }
+        
+        function updateRecentActionsDisplay() {
+            const list = document.getElementById('recentActivityList');
+            if (!list) return;
+
+            list.innerHTML = '';
+            const items = recentActions.slice(0, 5);
+
+            if (!items.length) {
+                const empty = document.createElement('li');
+                empty.textContent = 'No activity yet';
+                list.appendChild(empty);
+                return;
+            }
+
+            items.forEach(({ action, time }) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-3';
+
+                const label = document.createElement('span');
+                label.className = 'flex items-center gap-2';
+
+                const icon = document.createElement('i');
+                icon.setAttribute('data-lucide', 'clock');
+                icon.className = 'w-3 h-3';
+                label.appendChild(icon);
+
+                const text = document.createElement('span');
+                text.textContent = action;
+                label.appendChild(text);
+
+                const timeStamp = document.createElement('span');
+                timeStamp.textContent = formatRelativeMinutes(time);
+
+                li.appendChild(label);
+                li.appendChild(timeStamp);
+                list.appendChild(li);
+            });
+
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+        
+        function formatRelativeMinutes(date) {
+            const diffMinutes = Math.round((Date.now() - date.getTime()) / 60000);
+            if (diffMinutes <= 0) return 'now';
+            if (diffMinutes < 60) return `${diffMinutes}m`;
+            const hours = Math.round(diffMinutes / 60);
+            return `${hours}h`;
+        }
+        
+        updateRecentActionsDisplay();
+        
+        function formatTimeAgo(date) {
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+            
+            if (diff < 60) return `${diff}s ago`;
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            return `${Math.floor(diff / 86400)}d ago`;
+        }
+        
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeCampaignManagement();
+            // Revenue Chart (only initialize if canvas exists and is visible)
+            const canvas = document.getElementById('revenueChart');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [620000, 680000, 720000, 780000, 820000, 847000],
+                            borderColor: '#2D2D2D',
+                            backgroundColor: 'rgba(45, 45, 45, 0.05)',
+                            tension: 0.3,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#2D2D2D',
+                            pointBorderColor: '#FFFFFF',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: { 
+                                    color: 'rgba(0,0,0,0.03)',
+                                    borderColor: 'transparent'
+                                },
+                                ticks: {
+                                    color: '#8A8A8A',
+                                    font: { size: 11 },
+                                    callback: function(value) {
+                                        return '$' + (value/1000) + 'K';
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { 
+                                    color: 'rgba(0,0,0,0.03)',
+                                    borderColor: 'transparent'
+                                },
+                                ticks: { 
+                                    color: '#8A8A8A',
+                                    font: { size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

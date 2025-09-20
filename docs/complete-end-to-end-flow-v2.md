@@ -1,4 +1,6 @@
 # Complete End-to-End Flow v2: Client & Operator
+> **Update January 2025:** Operator experience updates now live in `design-docs/joingenius_context/context-master-v1.md`. This document preserves v2 client/operator wireframes for reference.
+
 ## Template Genius Revenue Intelligence Engine - Modern Dashboard Integration
 
 **Document Version:** 2.0  
